@@ -1081,9 +1081,10 @@ have claude ||
 # exists (docs/adr/0017).
 claude --version
 
-# The plugins this project's own loop runs on. A harness with none of them
-# starts, but it starts without the skills the repository's conventions assume,
-# so they belong to the machine the same way the harness does.
+# The plugin this project's own loop runs on. A harness without it starts, but
+# it starts without the skills the repository's conventions assume, so it
+# belongs to the machine the same way the harness does. It is the only one:
+# caveman was installed here too until docs/adr/0032.
 #
 # `claude plugin` is a plain command with an exit code, not a session command
 # typed at a prompt: nothing here needs a terminal, and a first `claude` run
@@ -1101,7 +1102,7 @@ claude --version
 #
 # stdin is closed for the reason step 8 closes it: this script is read from a
 # pipe, so a command that reads a line eats the script behind it.
-echo "Installing the plugins this project's loop uses."
+echo "Installing the plugin this project's loop uses."
 
 install_plugin() {
   if ! "$@" </dev/null; then
@@ -1111,9 +1112,7 @@ install_plugin() {
 }
 
 install_plugin claude plugin marketplace add anthropics/claude-plugins-official
-install_plugin claude plugin marketplace add JuliusBrussee/caveman
 install_plugin claude plugin install mattpocock-skills@claude-plugins-official
-install_plugin claude plugin install caveman@caveman
 
 # ---------------------------------------------------------------------------
 # 7. prep

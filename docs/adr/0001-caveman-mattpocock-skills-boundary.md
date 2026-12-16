@@ -1,7 +1,9 @@
 # ADR-0001: The boundary between caveman and mattpocock/skills
 
 **Date:** 2026-08-01
-**Status:** Accepted
+**Status:** Accepted — decisions 1 and 3 are superseded by ADR-0032: caveman
+is no longer installed, so there is no style layer or subagent left for them to
+place. Decision 2 stands — mattpocock/skills is the process authority.
 **Sources:** wayfinder map "prep CLI — four unsettled design decisions", ticket
 "settle the relationship between caveman and mattpocock/skills"
 
