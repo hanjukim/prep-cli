@@ -139,10 +139,7 @@ asked of everybody falls through three of them:
   run installed, and has a fish twin where sourcing a POSIX file would fail.
 - **The write list stays wide and the creation question stays narrow.** Writing
   only to the file `$SHELL` names would be the tidier rule, and it loses the
-  person who runs bash in one terminal and zsh in another. Asking whether *any*
-  rc exists before creating one is the opposite mistake: a zsh account with a
-  `.profile` and no `.zshrc` has a rc, so nothing is created, and every terminal
-  that person opens carries none of what the run installed. A created file is
+  person who runs bash in one terminal and zsh in another. A created file is
   cheap — one guarded block — and a missing one costs every tool the run
   installed, silently, with the run reporting success.
 - **fish earned a branch and csh did not.** fish is a default nowhere but a
@@ -150,6 +147,15 @@ asked of everybody falls through three of them:
   line — a syntax error at every new terminal. csh is chosen by very few, and
   supporting it half way, with a syntax nobody here runs, would add a file this
   script writes and cannot check.
+
+## Considered Options
+
+- **Create a rc only when no rc exists at all.** A rc is evidence only for the
+  shell that reads it: a zsh account with a `.profile` and no `.zshrc` has a rc,
+  so nothing is created, and zsh reads neither file. A bare macOS VM seeded with
+  `touch ~/.profile` showed it — every terminal opened afterwards carried none of
+  what the run installed — while neither stock image could, one having no rc at
+  all and the other a `.profile` linked to `.zprofile`.
 
 ## Consequences
 

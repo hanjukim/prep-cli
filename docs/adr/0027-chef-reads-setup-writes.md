@@ -70,6 +70,13 @@ was not.**
 8. **Neither half of the project section moves the exit code.** Gaps alone do. A
    directory nobody made a repository is a legitimate state, the same as an
    account nobody opened, and `handoff` set that precedent.
+9. **The reading subcommand is `chef`, and its old name is no spelling of it.**
+   No alias and no deprecation window: the old name is refused like any other
+   unknown word, and `test/cli.name.test.ts` keeps the old word out of `src/`,
+   `scripts/` and the records. The name reaches the identifiers too
+   (`ChefProject`, the `"chef"` step id, `CHEF`), and `prep setup --json`'s
+   `next[].id` reads `chef`. That field is a published contract, and nothing in
+   this repository reads it. **`setup` keeps its name.**
 
 ## Rationale
 
@@ -84,6 +91,17 @@ was not.**
 - **The step 8 contract costs nothing.** That call names no path, so the project
   rows are dropped and the two project keys are never emitted. Its output is a
   machine-only report, which is a property a test holds rather than a claim.
+- **The name follows the kitchen because the vocabulary leans on it.** `prep`
+  is prep work, and the **pass** is legible only as the shelf a finished plate
+  waits on for someone else to collect (ADR-0026). A subcommand that reads the
+  whole kitchen and says what is missing before service is a chef, and the name
+  it replaced came from a clinic. Where the register would make a concept
+  opaque it stops: the kitchen's word for `setup` is the mise, which is opaque
+  to anybody who has not worked a line, and `prep setup` says what it does.
+- **One name per concept, at the surface people type.** An alias costs one `||`
+  in a dispatch and two accepted names in the glossary, which is the failure
+  every `_Avoid_` line exists to prevent. The break it avoids is loud and
+  immediate: the usage text names the subcommand that exists.
 - **One reader is the only way two reports agree.** Duplicating the handoff
   judgement would put the same three questions in two places, and the day they
   disagreed nobody could say which was right.
@@ -100,6 +118,8 @@ was not.**
   diagnostic verb went with the name, because a renamed command still
   describing a diagnosis would leave the mismatch in the one sentence that
   defines the split.
+- **`prep doctor` kept as an alias, or kept for a deprecation window.** Dropped
+  for the one-name rule above; a window also leaves a follow-up nobody owns.
 
 ## What is given up
 
