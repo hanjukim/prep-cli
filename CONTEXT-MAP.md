@@ -4,7 +4,7 @@ Two glossaries, because two programs live here. Read the one your work is in.
 
 | Context | Glossary | The code it describes |
 |---|---|---|
-| **prep** | `CONTEXT.md` | `src/` — the CLI, its subcommands, the registry and the files a run writes |
+| **prep** | `CONTEXT.md` | `src/` — the CLI, its one subcommand `chef`, the registry and the pass checks |
 | **the bootstrap script** | `scripts/CONTEXT.md` | `scripts/bootstrap.sh` — the one-liner that builds the machine prep runs on |
 
 The split follows a boundary that was already there. The script sits outside

@@ -6,10 +6,10 @@ import { dirname, join } from "node:path";
 /**
  * The bootstrap script's PATH handling, run for real.
  *
- * The script installs Node, gh and Claude Code into ~/.local/bin, which a shell
- * that starts later does not carry. Everything here is about the shells this
- * script does not control: the one the person types `gh auth login` into after
- * being stopped at step 9, and every terminal they open afterwards.
+ * The script installs Node, skillshare and Claude Code into ~/.local/bin, which
+ * a shell that starts later does not carry. Everything here is about the shells
+ * this script does not control: the one the person types `prep chef` into when
+ * the run ends, and every terminal they open afterwards.
  *
  * The function under test is lifted out of the script by name rather than the
  * script being sourced, because the script installs a machine the moment it is
@@ -542,7 +542,7 @@ ${tty ? asTerminal : ""}
 ${shellFunction("login_shell")}
 ${shellFunction("env_line")}
 ${shellFunction("announce_next_action")}
-announce_next_action "start working in your project." "cd ~/a-project" "claude"`,
+announce_next_action "see what this machine still lacks." "prep chef"`,
       ],
       env: { ...process.env, HOME: home, ...env },
     });
@@ -559,7 +559,7 @@ announce_next_action "start working in your project." "cd ~/a-project" "claude"`
     const block = announce(false);
     expect(block).toContain("/.local/share/prep/env.sh");
     expect(block).toContain("terminal opened now carries them already");
-    expect(block.indexOf("/env.sh")).toBeLessThan(block.indexOf("cd ~/a-project"));
+    expect(block.indexOf("/env.sh")).toBeLessThan(block.indexOf("prep chef"));
   });
 
   test("rules mark where the install output stops and the instruction starts", () => {
@@ -588,43 +588,20 @@ announce_next_action "start working in your project." "cd ~/a-project" "claude"`
 });
 
 describe("the commands the script hands to a person", () => {
-  test("the GitHub login is named by gh's own path, not by a name their shell may not carry", () => {
-    // The person runs this in the terminal that ran the one-liner, and that
-    // shell has not read the rc file persist_on_path just wrote.
-    expect(SCRIPT.includes('GH_BIN="$(command -v gh)"')).toBe(true);
-    expect(SCRIPT.includes("$GH_BIN auth login --git-protocol https --web")).toBe(true);
-  });
-
-  test("the stop at step 9 names the line that runs this script again", () => {
-    // The run ends there. Naming the login without naming the way back leaves
-    // somebody holding half a handover.
-    const stop = SCRIPT.slice(SCRIPT.indexOf("The project is on GitHub"));
-    expect(stop.slice(0, stop.indexOf("second run skips it"))).toContain(
-      "curl -fsSL $SCRIPT_URL | bash",
-    );
-  });
-
-  test("the stop at step 9 hands this terminal its PATH", () => {
-    const stop = SCRIPT.slice(SCRIPT.indexOf("The project is on GitHub"));
-    expect(stop.slice(0, stop.indexOf("second run skips it"))).toContain("$(env_line)");
-  });
-
   test("the closing message hands this terminal its PATH before naming a tool", () => {
     const done = SCRIPT.slice(SCRIPT.indexOf("==> Done"));
     // Every command a finished run prints as the thing to do goes through this
-    // one block, which prints the env line ahead of them. So
-    // `cd`, `claude`, `git clone` and `prep setup` are arguments to it rather
-    // than lines of their own, and none of them can drift above it.
+    // one block, which prints the env line ahead of them. So `prep chef` is an
+    // argument to it rather than a line of its own, and cannot drift above it.
     expect(done).toContain("announce_next_action");
-    expect(done).not.toContain("printf '  claude");
-    for (const command of ['"claude"', '"prep setup ~/my-project"']) {
-      expect(done.indexOf("announce_next_action")).toBeLessThan(done.indexOf(command));
-    }
+    expect(done).not.toContain("printf '  prep chef");
+    expect(done.indexOf("announce_next_action")).toBeLessThan(done.indexOf('"prep chef"'));
   });
 
-  test("the file they are sent to read is written before any step can stop", () => {
-    // Step 9 hands it back, and step 9 is where a run most often ends.
-    expect(SCRIPT.indexOf("\nwrite_env_files\n")).toBeLessThan(SCRIPT.indexOf('step "9/10'));
+  test("the file they are sent to read is written before the ending names it", () => {
+    expect(SCRIPT.indexOf("\nwrite_env_files\n")).toBeLessThan(
+      SCRIPT.lastIndexOf("\nclosing_message\n"),
+    );
   });
 
   test("both directories the script exports are written into a shell rc", () => {
@@ -726,18 +703,18 @@ describe("the directories this run puts on its own PATH", () => {
   });
 });
 
-describe("what step 3 owes step 7", () => {
+describe("what step 3 owes step 6", () => {
   /** One numbered step of the script, from its heading to the next one. */
   const step = (n: number): string =>
-    SCRIPT.split(`step "${n}/10`)[1]?.split(`step "${n + 1}/10`)[0] ?? "";
+    SCRIPT.split(`step "${n}/`)[1]?.split(`step "${n + 1}/`)[0] ?? "";
 
   test("bun's bin directory goes on PATH whatever answered `bun`", () => {
-    // Step 7 runs `bun link`, which puts prep in $BUN_INSTALL/bin however bun
+    // Step 6 runs `bun link`, which puts prep in $BUN_INSTALL/bin however bun
     // itself arrived. So this cannot be the disk-reading form: a machine whose
     // bun came from brew would pass step 3, link prep into a directory nothing
-    // on PATH, and fail step 7 on a prep it had just installed.
+    // on PATH, and fail step 6 on a prep it had just installed.
     expect(step(3)).toContain('put_on_path "$BUN_INSTALL/bin"');
-    expect(step(7)).toContain("bun link");
+    expect(step(6)).toContain("bun link");
   });
 
   test("and it is read off the disk before the question, which is the other half", () => {

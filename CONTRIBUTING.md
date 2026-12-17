@@ -10,7 +10,7 @@ TypeScript source, and `package.json` points its `bin` straight at
 ```sh
 bun install                 # --frozen-lockfile in CI
 bun test                    # the whole suite
-bun test test/setup.test.ts # one file, while working
+bun test test/cli.test.ts   # one file, while working
 bunx tsc --noEmit           # types
 shellcheck scripts/bootstrap.sh
 ```
@@ -24,11 +24,11 @@ says why the wider check is not a job.
 
 ## What the tests reach
 
-**Nothing outside the process.** The file system, `which`, the platform name,
-the home directory, and the person at the terminal all arrive as dependencies
-(`RunDeps` in `src/cli.ts`), and the tests hand in fakes. That is why the suite
-covers macOS and Linux without either machine, and why no test writes into a
-real home directory. A change that reaches for `node:fs` or `process.platform`
+**Nothing outside the process.** `which`, the platform name, the pass checks
+and the progress line all arrive as dependencies (`RunDeps` in `src/cli.ts`),
+and the tests hand in fakes. That is why the suite covers macOS and Linux
+without either machine, and why no test asks a real `gh` whether it is logged
+in. A change that reaches for `node:fs` or `process.platform`
 inside a module has crossed a seam that exists on purpose — take the boundary as
 an argument instead. One suite is the exception on purpose: the spawn
 boundary's own tests in `test/pass.test.ts` start real processes — `true`,
@@ -87,11 +87,8 @@ so no check will find it.
 
 ## Language
 
-`AGENTS.md` carries the rule, and `prep setup` seeds the same rule into a
-project that has none — minus its one sentence about what was written before it,
-which a new project has no use for (`src/seed.ts`, docs/adr/0016). The split it
-draws: English in everything this repository publishes, the reader's language in
-prompts.
+`AGENTS.md` carries the rule. The split it draws: English in everything this
+repository publishes, the reader's language in prompts.
 
 ## Commits
 
@@ -103,8 +100,8 @@ fix: answer apt's own question, so a gap command installs unattended
 ```
 
 Where a change has two halves and neither is the other's reason, the subject
-names both instead — `docs: renumber the chain record to ADR-0017, so ADR-0016
-names one record`.
+names both instead — `feat: ask the read-only questions, and report what only a
+person can close`.
 
 The body carries the reasoning — what was wrong, what the change settles, and
 what it deliberately leaves alone. The types in use are `feat`, `fix`,

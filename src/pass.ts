@@ -1,13 +1,4 @@
-import { join } from "node:path/posix";
-
-import type {
-  CheckFn,
-  PassResult,
-  PassSpec,
-  PassStatus,
-  ProjectPassSpec,
-  SetupFs,
-} from "./types.ts";
+import type { CheckFn, PassResult, PassSpec, PassStatus } from "./types.ts";
 
 /**
  * The pass runner: asks the registry's fixed read-only questions and reports
@@ -25,11 +16,6 @@ import type {
  * process. Every spawn runs without a shell and has its output discarded at the
  * spawn — an account name printed by `gh auth status` never exists in this
  * process as data.
- *
- * A project row asks nothing of the machine and starts nothing at all: it reads
- * one path through the injected file system, the same boundary setup writes
- * through (docs/adr/0027). So the module's spawn story is unchanged — what
- * widened is which questions it answers, not what it is allowed to run.
  */
 
 /**
@@ -108,38 +94,8 @@ export function withProgress(
   };
 }
 
-/**
- * The project a run was given, and how to read it.
- *
- * Absent rather than empty when chef was given no path, because the two say
- * different things: no project means the project rows were never asked, and a
- * project whose rows all came back missing is an answer.
- */
-export type PassProject = { root: string; fs: SetupFs };
-
-/**
- * Answers one project row: the marker is there, or it is not.
- *
- * `exists` and not `isDirectory`, because a `.git` file is what a worktree and a
- * submodule carry, and both of those are repositories. There is no `unknown`
- * here — a path does not time out, and nothing was asked as a command, so the
- * row hands back no command either.
- */
-function readProjectItem(spec: ProjectPassSpec, project: PassProject): PassResult {
-  const there = project.fs.exists(join(project.root, spec.marker));
-  return {
-    id: spec.id,
-    status: there ? "ready" : "missing",
-    checks: [],
-    guidance: spec.guidance,
-  };
-}
-
-/** Answers one machine row by asking every check it carries. */
-async function askMachineItem(
-  spec: Extract<PassSpec, { scope: "machine" }>,
-  check: CheckFn,
-): Promise<PassResult> {
+/** Answers one row by asking every check it carries. */
+async function askItem(spec: PassSpec, check: CheckFn): Promise<PassResult> {
   const answers: (boolean | null)[] = [];
   for (const argv of spec.checks) answers.push(await check(argv));
 
@@ -163,11 +119,8 @@ async function askMachineItem(
 /**
  * Asks every pass item this run should be asked about, in table order.
  *
- * Two things take a row off the table, one per scope. A row gated on a harness is
- * skipped when the machine does not hold that harness — a login question for a
- * tool nobody installed has no useful answer. A project row is skipped when there
- * is no project, which is every run of `prep chef` with no argument: chef
- * does not guess which project it is in (docs/adr/0027).
+ * A row gated on a harness is skipped when the machine does not hold that
+ * harness — a login question for a tool nobody installed has no useful answer.
  *
  * Which harnesses are here comes from the caller, off the same check chef
  * already ran, so this module never reads PATH itself.
@@ -176,18 +129,12 @@ export async function runPass(
   specs: readonly PassSpec[],
   installedHarnesses: ReadonlySet<string>,
   check: CheckFn,
-  project: PassProject | null = null,
 ): Promise<PassResult[]> {
   const results: PassResult[] = [];
 
   for (const spec of specs) {
-    if (spec.scope === "project") {
-      if (project !== null) results.push(readProjectItem(spec, project));
-      continue;
-    }
-
     if (spec.harness !== undefined && !installedHarnesses.has(spec.harness)) continue;
-    results.push(await askMachineItem(spec, check));
+    results.push(await askItem(spec, check));
   }
 
   return results;

@@ -1,31 +1,28 @@
 # ADR-0024: The terminal that ran the script is handed its PATH
 
 **Date:** 2026-08-06
-**Sources:** ADR-0009, ADR-0013, ADR-0017; a real `curl … | bash` run on WSL
-that stopped at step 9; a run on a bare `macos-tahoe-vanilla:26.6.1` VM with
-`touch ~/.profile` before it, on 2026-08-11; `https://bun.sh/install`
+**Sources:** ADR-0009, ADR-0013, ADR-0017; a real `curl … | bash` run on WSL;
+a run on a bare `macos-tahoe-vanilla:26.6.1` VM with `touch ~/.profile` before
+it, on 2026-08-11; `https://bun.sh/install`
 
 ## Context
 
-A run on WSL with Ubuntu stopped at step 9, where the script hands the GitHub
-login over. From that point nothing worked until the person ran
+A run on WSL with Ubuntu handed a person a command to run in the terminal that
+had run the script. From that point nothing worked until the person ran
 `source ~/.bashrc` themselves.
 
 **A rc file is read when a shell starts.** The shell reading this script started
 before any of these tools existed, so every rc line `persist_on_path` writes
-reaches every terminal except the one somebody is looking at. It is why the
-script names `gh` by its full path at step 9, and why a run says that a new
-terminal carries what it installed.
+reaches every terminal except the one somebody is looking at.
 
-**The stop at step 9 is the one place a person is asked to work in this
-terminal.** They are sent to run `gh` and then this script again. Everything
-they might reach for next — `prep`, `claude`, `node`, a plain `gh` — is a name
-this shell does not carry. A sentence about opening a new terminal at the end of
-the run does not reach them, because the run ends before it.
+**The ending asks for work in this terminal.** Its next action is `prep chef`,
+and everything a person might reach for after it — `prep`, `claude`, `node` — is
+a name this shell does not carry. A sentence about opening a new terminal is
+right and not enough: the person is already standing in this one.
 
 **bun's installer edits a rc only when it can identify the shell.** That is
 another vendor's judgement about this machine. When it goes the wrong way, a new
-terminal carries `claude` and not `prep`, which step 7 links into `~/.bun/bin`.
+terminal carries `claude` and not `prep`, which step 6 links into `~/.bun/bin`.
 
 **Which rc a shell reads depends on the shell.** A block written for bash and
 asked of everybody falls through three of them:
@@ -49,9 +46,8 @@ asked of everybody falls through three of them:
    `write_env_files` writes `~/.local/share/prep/env.sh` and `env.fish`, each
    carrying the same guarded block the rc files get, for both directories.
    `env_line` prints `. <path>/env.sh` — or `source <path>/env.fish` where the
-   login shell is fish — at the step 9 stop and where the run ends, ahead of
-   every line that names a tool, because each of those is a name the shell does
-   not carry yet.
+   login shell is fish — where the run ends, ahead of every line that names a
+   tool, because each of those is a name the shell does not carry yet.
 
    **A file rather than the export line itself.** The line is long, differs by
    machine, and has to be read before it is trusted. A path is short, is the
@@ -59,29 +55,26 @@ asked of everybody falls through three of them:
    nvm and bun's own installers all landed on, for this same reason.
 
    **`~/.local/share/prep`, not `$PREP_DIR`.** `~/.local/share` is where this
-   script already parks what it installs, the Node and gh trees; `$PREP_DIR` is
-   a git clone, and a generated file there is an untracked file in a working
-   tree. The file is written at step 4, where both directories are settled and
-   before any step that can stop and hand it back.
+   script already parks what it installs, the Node and skillshare trees;
+   `$PREP_DIR` is a git clone, and a generated file there is an untracked file in
+   a working tree. The file is written at step 4, where both directories are
+   settled, at the same moment the rc files get them.
 2. **`~/.bun/bin` is persisted by this script.** `persist_on_path` is called for
    it the same way it is for `~/.local/bin`. bun's installer may write a rc line
    as well; the two do not find each other, because bun writes the directory
    through a variable and this writes what it expands to. The guard each block
    carries is what makes a shell reading both put the directory on PATH once.
-3. **The step 9 stop names the way back.** The login line is followed by the
-   `curl … | bash` that resumes the run, in full. It is the one stop that asks
-   for two commands, and quoting only the first of them is half a handover.
-4. **Opening a new terminal is offered beside the line.** It needs no paste, and
+3. **Opening a new terminal is offered beside the line.** It needs no paste, and
    a terminal opened after the run carries everything already. The line is the
    answer for somebody who is already standing in this terminal with work to do
-   in it, which is exactly where step 9 leaves them.
-5. **The login shell is read once, and both halves are driven off it.**
+   in it, which is exactly where the ending leaves them.
+4. **The login shell is read once, and both halves are driven off it.**
    `login_shell` takes the name out of `$SHELL`. Where a container or a `su` left
    it unset, it reads the password database — `getent` on Linux, `dscl` on
    macOS, which carries no `getent` — and a machine answering neither is treated
    as POSIX. It decides which rc gets created and which env file `env_line`
    names.
-6. **Every rc that is already there is written to, and the login shell decides
+5. **Every rc that is already there is written to, and the login shell decides
    whether one has to be created.** The write list is `~/.bashrc`,
    `~/.bash_profile`, `~/.zshrc`, `~/.profile` and
    `~/.config/fish/config.fish`, and every file on it that exists gets the
@@ -96,12 +89,12 @@ asked of everybody falls through three of them:
    else. `.zprofile` is on neither list: zsh reads it, but this script does not
    write to it, so its being there says nothing about where this run's lines
    went.
-7. **fish gets fish, everywhere it appears.** `rc_block` picks its syntax off
+6. **fish gets fish, everywhere it appears.** `rc_block` picks its syntax off
    the file it is writing into — `if not contains … / set -gx PATH … / end` for
    anything named `.fish`, the `case` form for everything else — so the rc and
    the env file are both written by it, and `env_line` sends a fish shell to
    `env.fish` with the word fish uses to read one.
-8. **csh and tcsh get the POSIX line and no special case.** They would need a
+7. **csh and tcsh get the POSIX line and no special case.** They would need a
    third syntax (`setenv`) and a fourth set of rc files, and neither macOS nor
    Debian starts anybody on one. A guess written into a rc file is worse than a
    line somebody has to adapt, so this is written down rather than attempted.
@@ -117,15 +110,14 @@ asked of everybody falls through three of them:
 - **Sourcing the entry point was considered and refused.** `. <(curl … )` runs
   the script in the person's own shell, which would put PATH there directly. It
   also puts `set -Eeuo pipefail`, `trap ERR` and every `exit` in this script
-  there: a bootstrap that fails on a network, an apt or a login would close the
-  terminal it was run from. Isolating the work in a subshell and eval-ing back
+  there: a bootstrap that fails on a network or an apt would close the terminal
+  it was run from. Isolating the work in a subshell and eval-ing back
   only the PATH would recover that, and buys one line less to type in exchange
   for an entry point whose failure mode is somebody's shell. The file costs one
   short command and leaves the entry point exactly as it is.
-- **The full path is the right fix for one command and does not generalise.**
-  The script spells `gh` out at step 9 because the login is one line. By the
-  time somebody wants `prep chef` or `claude`, writing every command out in full
-  is worse than handing over the PATH once.
+- **A full path is a fix for one command and does not generalise.** By the
+  time somebody wants `prep chef` and then `claude`, writing every command out
+  in full is worse than handing over the PATH once.
 - **The script writes what it depends on.** Taking bun's installer at its word
   that a rc got written is the same shape as taking `command -v` at its word
   about which machine a tool belongs to, which the script already refuses
@@ -159,9 +151,7 @@ asked of everybody falls through three of them:
 
 ## Consequences
 
-- A run that stops at step 9 hands back three lines: the login, the way back,
-  and the file to read so both work by name in that terminal.
-- A finished run says the same thing once, ahead of the commands it names.
+- A finished run hands back the line once, ahead of the commands it names.
 - `~/.local/share/prep/env.sh` and `env.fish` are files this script owns. Every
   run rewrites them whole rather than appending, since each run knows all of
   what belongs in them.

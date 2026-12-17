@@ -1,7 +1,6 @@
 /**
- * Column layout shared by the human reports. No knowledge of what is being
- * reported, so a new report reuses the alignment without dragging in chef's
- * wording.
+ * Column layout for the human report. No knowledge of what is being reported,
+ * so the alignment stays apart from chef's wording.
  */
 
 export const INDENT = "  ";
