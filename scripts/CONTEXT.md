@@ -33,10 +33,22 @@ job is to ask for the tools when somebody runs it. So the step runs git rather
 than looking it up: looking it up passes on a machine where the very next
 command fails, and the sentence naming what to do about it sits in the branch
 that could not be reached. On Linux apt is already the system, so it starts with
-`sudo apt install git`. The script carries no tool list of its own — **prep
-decides and the script executes.** The registry stays the single answer to what
-a machine should hold, and the guidance in `--json` is the contract between the
-two.
+`sudo apt install git`.
+
+**The oldest release the script drives apt on is the oldest still supported:
+Debian 12 and Ubuntu 22.04.** Older Debian and Ubuntu releases stop at step 1,
+before the first `sudo`, with a line naming the release and the floor. Debian 11
+and Ubuntu 20.04 are past their support windows and their apt carries no gh, so
+a run there used to install half a chain and end with a gap it could never close
+(#52). The floor is a version and not an LTS label, so an Ubuntu interim release
+goes on. Only `ID` is read, so a derivative — Mint, Pop!_OS — is not mapped onto
+its base and goes on as well. A floor release can still lack a package: apt
+carries eza only from Debian 13 and Ubuntu 24.04, and there eza is a gap that
+would not install, reported at the end like any other.
+
+The script carries no tool list of its own — **prep decides and the script
+executes.** The registry stays the single answer to what a machine should hold,
+and the guidance in `--json` is the contract between the two.
 
 The exception is the chain itself. **A link is what the destination needs at run
 time, and the script installs every link with a command of its own**

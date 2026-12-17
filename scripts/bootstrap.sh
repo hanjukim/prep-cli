@@ -164,6 +164,49 @@ fail() {
   exit 1
 }
 
+# The oldest Debian and Ubuntu releases this script drives apt on: Debian 12 and
+# Ubuntu 22.04, the oldest still supported.
+#
+# Debian 11 and Ubuntu 20.04 are past their support windows and their apt
+# carries no gh, so a run there installed half a chain with sudo and only then
+# said gh would not install (#52). Stopping before the first sudo says it while
+# nothing has been touched. eza is missing from apt on both floor releases too,
+# and there it is a gap that would not install, which the end of the run reports.
+#
+# The floor is a version number, not an LTS label, so an Ubuntu interim release
+# goes on. It reads `ID` alone, so a derivative that names itself — Mint,
+# Pop!_OS — is not mapped onto its base and goes on too, as does Debian testing,
+# which carries no `VERSION_ID`.
+#
+# os-release is shell assignments by specification and is read the way its
+# manual page shows, by sourcing it, in a subshell that keeps its variables out
+# of this one.
+#
+#   $1 the os-release file
+check_release() {
+  local id version major release floor
+
+  [ -r "$1" ] || return 0
+  # shellcheck source=/dev/null
+  id="$(. "$1" && printf '%s' "${ID:-}")"
+  version="$(. "$1" && printf '%s' "${VERSION_ID:-}")"
+  major="${version%%.*}"
+
+  case "$id" in
+    debian) release="Debian $version" floor=12 ;;
+    ubuntu) release="Ubuntu $version" floor=22 ;;
+    *) return 0 ;;
+  esac
+
+  case "$major" in
+    '' | *[!0-9]*) return 0 ;;
+  esac
+
+  if [ "$major" -lt "$floor" ]; then
+    fail "This is ${release}, older than this script runs on: Debian 12 or later, or Ubuntu 22.04 or later. Its apt carries no gh. Nothing has been installed. Upgrade the release, then run this script again."
+  fi
+}
+
 # Whether this machine holds a tool, on this machine's own terms.
 #
 # WSL puts the Windows PATH on the Linux PATH, so `command -v` answers with
@@ -690,6 +733,8 @@ else
   # apt is already the system here, so there is nothing to install before it.
   have apt-get ||
     fail "No apt-get, so this is not a Debian-family system. Install git, bun, Node, Claude Code and skillshare with your own package manager, then run: prep chef"
+
+  check_release /etc/os-release
 
   # unzip and curl are what the bun and Claude Code installers download through;
   # a minimal image carries neither. xz-utils is what tar needs to open the Node

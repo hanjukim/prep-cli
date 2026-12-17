@@ -99,10 +99,10 @@ const STANDARD: readonly ToolSpec[] = [
     tier: "standard",
     platforms: {
       darwin: { guidance: { kind: "command", command: "brew install gh" } },
-      // apt carries gh only from Debian 13 and Ubuntu 23.04 onwards. Older releases
-      // need GitHub's own apt repository set up first, and sending anybody through that
-      // would make this the second entry after make to break the one-command shape, so
-      // the command stays plain and the older releases are left to fail visibly.
+      // apt carries gh from Debian 12 and Ubuntu 22.04, which is also the oldest the
+      // bootstrap script runs on (#52). Older releases would need GitHub's own apt
+      // repository set up first, and the script stops on them before installing
+      // anything, so the command stays plain.
       linux: { guidance: { kind: "command", command: "sudo apt install -y gh" } },
     },
   },
@@ -127,6 +127,9 @@ const STANDARD: readonly ToolSpec[] = [
     tier: "standard",
     platforms: {
       darwin: { guidance: { kind: "command", command: "brew install eza" } },
+      // apt carries eza from Debian 13 and Ubuntu 24.04, so on Debian 12 and Ubuntu
+      // 22.04 this command fails and the bootstrap script reports eza as a gap that
+      // would not install. That is the whole of what happens there (#52).
       linux: { guidance: { kind: "command", command: "sudo apt install -y eza" } },
     },
   },
