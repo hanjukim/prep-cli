@@ -680,7 +680,7 @@ describe("the directories this run puts on its own PATH", () => {
 
   test("put_installed_on_path adds it where the tool is on the disk", () => {
     const installed = [
-      'dir="$(mktemp -d)/bin"',
+      'dir="$(mktemp -d "${TMPDIR:-/tmp}/prep-path.XXXXXX")/bin"',
       'mkdir -p "$dir" && printf "#!/bin/sh\\n" > "$dir/thing" && chmod +x "$dir/thing"',
       'PATH=/usr/bin:/bin',
       'put_installed_on_path "$dir" thing',
@@ -692,7 +692,7 @@ describe("the directories this run puts on its own PATH", () => {
 
   test("and leaves PATH alone where it is not, so nothing rests on a directory with nothing in it", () => {
     const empty = [
-      'dir="$(mktemp -d)/bin"',
+      'dir="$(mktemp -d "${TMPDIR:-/tmp}/prep-path.XXXXXX")/bin"',
       'mkdir -p "$dir"',
       'PATH=/usr/bin:/bin',
       'put_installed_on_path "$dir" thing',
@@ -722,4 +722,22 @@ describe("what step 3 owes step 6", () => {
     // bun, and bun's own installer appends to a rc file every time it runs.
     expect(step(3)).toContain('put_installed_on_path "$BUN_INSTALL/bin" bun');
   });
+});
+
+// macOS's mktemp ignores TMPDIR when it picks the directory itself and writes
+// under /var/folders, which a sandbox may refuse (the comment on run_installer
+// in scripts/bootstrap.sh). Every call names TMPDIR in a template, so the script
+// and these suites run wherever TMPDIR points.
+test("every mktemp names TMPDIR in its template", () => {
+  const bare: string[] = [];
+  for (const [folder, pattern] of [["scripts", "**/*.sh"], ["test", "**/*.ts"]] as const) {
+    for (const relative of new Bun.Glob(pattern).scanSync(folder)) {
+      readFileSync(join(folder, relative), "utf8")
+        .split("\n")
+        .forEach((line, index) => {
+          if (/mktemp(?:\s+-d)?\s*\)/.test(line)) bare.push(`${folder}/${relative}:${index + 1}`);
+        });
+    }
+  }
+  expect(bare).toEqual([]);
 });
