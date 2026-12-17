@@ -9,8 +9,9 @@ const CURRENT: CompareFn = async () => ({ status: "identical" });
 
 function run(argv: readonly string[], deps: RunDeps = {}): Promise<RunResult> {
   // The check fake answers yes to everything, so chef's pass half is a
-  // constant here and no test starts a real process. The clone is main's own
-  // commit, so no update notice is asked of GitHub or added to stderr.
+  // constant here and no test starts a real process. The clone is its
+  // upstream's own commit, so no update notice is asked of GitHub or added to
+  // stderr.
   return runCli(argv, { which: () => null, check: () => true, compare: CURRENT, ...deps });
 }
 

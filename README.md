@@ -11,8 +11,8 @@ email every commit needs, and a login for each agent CLI installed here.
 and a report. It prints a command; a person runs it. The only processes it
 starts are a handful of fixed read-only questions — `gh auth status`,
 `git config --get` — and it never opens what they print. In its human report it
-also asks GitHub whether a newer prep is on main, and says so in one line when
-there is.
+also asks GitHub whether a newer prep is on the branch its clone pulls from,
+and says so in one line when there is.
 
 **`prep upgrade`** changes one thing, and only when you type it: prep's own
 clone.
@@ -76,9 +76,11 @@ clone whose history has diverged is refused rather than merged, and git stops
 before it overwrites local changes. Then run `prep chef`: a newer prep may name
 gaps the old one did not.
 
-`prep chef` ends with `This prep is N commits behind main. Run: prep upgrade`
-when main has commits your clone lacks. It waits at most two seconds for
-GitHub's answer, says nothing when there is none, and never asks under `--json`.
+`prep chef` ends with `This prep is N commits behind origin/main. Run: prep upgrade`
+when your clone's upstream, the branch `git pull` fast-forwards it from, has
+commits the clone lacks. It asks only where that upstream is on GitHub, waits at
+most two seconds for the answer, says nothing when there is none, and never asks
+under `--json`.
 
 `chef` was called `doctor`, and the old spelling is not accepted — there is one
 name per thing here. The register is a kitchen's, which is what makes the report's
