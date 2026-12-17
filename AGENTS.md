@@ -3,18 +3,12 @@
 ## Worktrees
 
 Several agents work here at once and a checkout has one HEAD, so commits land on
-whichever branch another session left there. Take a worktree before writing
-anything. `git worktree add` leaves the root's HEAD alone and `git checkout`
-does not, so never check out at the repository root.
+whichever branch another session left there. Before writing anything, take a
+new worktree for the task, and leave the repository root's HEAD where it is:
+never check out or switch branches there.
 
-```sh
-git worktree add .claude/worktrees/<name> -b <branch> main
-cd .claude/worktrees/<name> && bun install --frozen-lockfile
-```
-
-Run the first line from the repository root. The path is relative, so the same
-line typed inside a worktree puts one worktree inside another, and the inner one
-goes when the outer is removed.
+Use your harness's own worktree tool if it has one. If a sandbox stops you from
+creating a worktree, ask the user to create it, then work in the one they made.
 
 ## Records
 
