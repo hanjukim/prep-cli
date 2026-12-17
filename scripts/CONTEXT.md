@@ -60,9 +60,9 @@ nodejs.org publishes, pinned and checksummed, unpacked into `~/.local` rather
 than a version manager or a distribution package. gh is not a link: nothing in
 the chain needs it at run time, so it is a gap like ripgrep, installed from the
 registry when chef names it. Codex is not in the chain — chef names it as a gap
-and a person installs it. So the harness install command lives in two places:
-the script holds the one that opens the chain, the registry holds the advice the
-report prints.
+and a person installs it. So the Claude Code installer is named in two places:
+the script holds its URL and runs it to open the chain, the registry holds the
+line the report prints.
 
 **A login is not a link, and the script makes none.** Carrying a dependency and
 performing an authentication are different things: software can be installed on

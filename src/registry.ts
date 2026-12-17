@@ -179,8 +179,9 @@ const STANDARD: readonly ToolSpec[] = [
  * Only a person reads these lines: the gap reader drops every harness id, so the
  * bootstrap script never takes one from the report (docs/adr/0013). That is why
  * the Codex line is printed as published, though its installer asks a question
- * on the terminal. The script holds the Claude Code line itself and runs it as a
- * link in the chain, so a move on the vendor's side needs both edited.
+ * on the terminal. The script runs the Claude Code installer from the same URL
+ * as a link in the chain, though not by this line (docs/adr/0013), so a move on
+ * the vendor's side needs both edited.
  */
 const HARNESSES: readonly HarnessSpec[] = [
   harness("claude-code", "claude", "Claude Code agent CLI", "curl -fsSL https://claude.ai/install.sh | bash"),

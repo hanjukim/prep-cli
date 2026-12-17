@@ -2,7 +2,8 @@
 
 **Date:** 2026-08-01
 **Sources:** ADR-0009, `https://code.claude.com/docs/en/setup`,
-`https://developers.openai.com/codex/cli`
+`https://developers.openai.com/codex/cli`, the installers themselves
+(`https://claude.ai/install.sh`, `https://chatgpt.com/codex/install.sh`)
 
 ## Context
 
@@ -27,11 +28,15 @@ native installer, and does not go through the registry for it.**
    URL itself rather than reading a command out of `--json`.
 3. **Codex is not in the chain.** chef reports it as a gap and a person
    installs it.
-4. **The registry keeps its own harness entry, with the same command.** chef
-   prints the native installer for anybody not running the script, and Codex's
-   own installer for Codex. The script never reads the registry, so the Claude
-   Code line is held in two places, the script and the registry. If the vendor
-   moves it, both need editing.
+4. **The registry keeps its own harness entry, for the same installer.** chef
+   prints the vendor's published one-liner for anybody not running the script,
+   and Codex's own for Codex. The script holds the same URL and runs it from a
+   file with stdin from `/dev/null`, because a run nobody watches cannot afford
+   an installer that swallows its own failure handling and ends with exit 0. A
+   person watches the output and meets a missing `claude` at the next step, so
+   chef keeps the line the vendor's page shows. The script never reads the
+   registry, so the installer's URL is held in two places; if the vendor moves
+   it, both need editing.
 5. **Login is handed back.** The first `claude` run authenticates through a
    browser, which the script cannot do for anybody. It installs, then names
    login as the step that is left.
@@ -60,6 +65,16 @@ native installer, and does not go through the registry for it.**
   dropped for that.
 - **The brew cask.** It does not auto-update, and it exists only on macOS. It
   was dropped for both, from the script and from what chef prints.
+- **chef printing the script's form.** A download to a file and a run with stdin
+  from `/dev/null` would make chef's line match the script's run. It is longer,
+  and a person can no longer check it against the vendor's page, for a risk
+  neither installer script carries itself. Read on 2026-12-18, Codex's takes its
+  answers from `/dev/tty`, and Claude Code's reads stdin only for a `[ -t 0 ]`
+  test. What is left are the programs each one runs with the pipe as their
+  stdin: `claude install` in Claude Code's, and in Codex's `codex --version`
+  and, when it removes an older install, that install's package manager. Whether
+  any of them reads stdin is not known, and nothing has failed that way. It was
+  dropped for that.
 
 ## Consequences
 
