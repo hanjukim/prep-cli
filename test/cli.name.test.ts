@@ -2,65 +2,32 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
 import { type RunDeps, type RunResult, run as runCli } from "../src/cli.ts";
-import type { SetupFs, WhichFn } from "../src/types.ts";
+import type { WhichFn } from "../src/types.ts";
 
 /**
- * The reading subcommand is `chef`, and `doctor` is not a spelling of it.
+ * The reading subcommand is `chef`, and it is the only one.
  *
- * The name was renamed outright rather than aliased (docs/adr/0027), so this
- * holds both halves: the new name works everywhere the old one did, and the old
- * one is refused like any other word. An alias would have made these two tests
- * contradict each other, which is the point of writing them together.
+ * `doctor` was renamed outright rather than aliased, and `setup` was removed
+ * when prep stopped working on a project. Both are refused like any other word,
+ * so somebody whose notes hold either learns at once that it is gone.
  *
  * The glossary's `_Avoid_` line is what an alias would have broken, and it can
  * only be kept by the old name failing. So `prep doctor` exiting 2 is a decision
  * under test, not an accident of the sweep that renamed everything else.
  */
-const HOME = "/home";
-
 const FOUND: WhichFn = (binary) => `/usr/bin/${binary}`;
 
 function run(argv: readonly string[], deps: RunDeps = {}): Promise<RunResult> {
-  return runCli(argv, { home: HOME, which: FOUND, check: () => true, ...deps });
+  return runCli(argv, { which: FOUND, check: () => true, ...deps });
 }
 
 /** A machine with nothing on it, so a run is decided by its arguments rather than its tools. */
 const BARE: RunDeps = { platformName: "darwin", which: () => null };
 
-const PROJECT = "/project";
-
-/**
- * A project directory holding nothing, which never touches a real disk.
- *
- * Enough for the questions here: both subcommands are asked which project they
- * were given, and neither answer depends on a file being there.
- */
-function emptyProject(): SetupFs {
-  const written = new Map<string, string>([[PROJECT, ""]]);
-  return {
-    exists: (path) => written.has(path),
-    isDirectory: (path) => path === PROJECT,
-    read: (path) => {
-      const text = written.get(path);
-      if (text === undefined) throw new Error(`ENOENT: no such file, open '${path}'`);
-      return text;
-    },
-    write: (path, contents) => {
-      written.set(path, contents);
-    },
-  };
-}
-
 describe("the subcommand that reads is chef", () => {
   test("chef runs, and reports the machine", async () => {
     const result = await run(["chef"], BARE);
     expect(result.stdout).toContain("prep chef");
-    expect(result.exitCode).not.toBe(2);
-  });
-
-  test("chef takes a path, the way doctor did", async () => {
-    const result = await run(["chef", PROJECT], { ...BARE, fs: emptyProject() });
-    expect(result.stdout).toContain(PROJECT);
     expect(result.exitCode).not.toBe(2);
   });
 
@@ -70,39 +37,31 @@ describe("the subcommand that reads is chef", () => {
   });
 });
 
-describe("doctor is a word this CLI does not know", () => {
+describe.each(["doctor", "setup"])("%s is a word this CLI does not know", (word) => {
   test("it is refused, and named in the refusal", async () => {
-    const result = await run(["doctor"], BARE);
+    const result = await run([word], BARE);
     expect(result.exitCode).toBe(2);
-    expect(result.stderr).toContain("doctor");
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain(word);
   });
 
   test("it is refused the same way any other unknown subcommand is", async () => {
-    const refused = await run(["doctor"], BARE);
+    const refused = await run([word], BARE);
     const other = await run(["install"], BARE);
-    expect(refused.stderr.replace("doctor", "install")).toBe(other.stderr);
+    expect(refused.stderr.replace(word, "install")).toBe(other.stderr);
+  });
+
+  test("a path or a flag after it does not change the refusal", async () => {
+    const result = await run([word, "/project", "--json"], BARE);
+    expect(result.exitCode).toBe(2);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain("Usage: prep chef");
   });
 
   test("the usage text offers no such subcommand", async () => {
     const result = await run(["--help"], BARE);
     expect(result.stdout).toContain("prep chef");
-    expect(result.stdout).not.toContain("doctor");
-  });
-});
-
-describe("the name a machine reads", () => {
-  test("the next step that sends somebody to the machine is the chef step", async () => {
-    const result = await run(["setup", "--json", PROJECT], {
-      ...BARE,
-      which: FOUND,
-      fs: emptyProject(),
-    });
-    expect(result.stderr).toBe("");
-    const report = JSON.parse(result.stdout) as { next: { id: string; command: string }[] };
-    const ids = report.next.map((step) => step.id);
-    expect(ids).toContain("chef");
-    expect(ids).not.toContain("doctor");
-    expect(report.next.map((step) => step.command)).toContain("prep chef");
+    expect(result.stdout).not.toContain(word);
   });
 });
 
@@ -113,12 +72,12 @@ describe("nothing that runs still says doctor", () => {
   );
 
   test("there is something to sweep, so an empty list cannot pass this", () => {
-    expect(sources.length).toBeGreaterThan(15);
+    expect(sources.length).toBeGreaterThan(10);
   });
 
   // Case-insensitive, because the identifiers are the half most easily missed:
-  // a surviving `ChefProject` reads as renamed and a surviving `DoctorProject`
-  // does not, and a case-sensitive sweep would pass on the second.
+  // a surviving `DoctorReport` is the old word all the same, and a
+  // case-sensitive sweep would pass on it.
   test.each(sources)("%s", (path) => {
     expect(readFileSync(path, "utf8")).not.toMatch(/doctor/i);
   });
@@ -161,7 +120,7 @@ describe("a record names doctor only as the name it dropped", () => {
   );
 
   test("there is something to sweep, so an empty list cannot pass this", () => {
-    expect(records.length).toBeGreaterThan(5);
+    expect(records.length).toBeGreaterThan(0);
   });
 
   test.each(records)("%s", (path) => {

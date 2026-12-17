@@ -10,7 +10,7 @@ scope, run the `gh auth refresh -s <scope>` it names.
 
 **Language: English.** Issue titles, bodies, and comments are written in
 English, like everything else this repository publishes. Nobody writing in the
-tracker can name its readers (docs/adr/0016).
+tracker can name its readers (`## Language` in `AGENTS.md`).
 
 ## Conventions
 

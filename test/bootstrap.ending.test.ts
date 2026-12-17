@@ -4,11 +4,10 @@ import { readFileSync } from "node:fs";
 /**
  * What the bootstrap script says when it hands work back to a person.
  *
- * There are two such places — the stop in front of the GitHub login, and the
- * closing message — and each is the last thing somebody reads on its path. So
- * each is run here rather than read: the functions are lifted out of the script
- * by name and executed, because sourcing the script installs a machine the
- * moment it is read.
+ * That is the closing message, the last thing somebody reads. So it is run here
+ * rather than read: the functions are lifted out of the script by name and
+ * executed, because sourcing the script installs a machine the moment it is
+ * read.
  *
  * The rule they are held to is one next action (`scripts/CONTEXT.md`).
  * Whatever else a run prints, exactly one thing is the thing to do next, and it
@@ -35,9 +34,9 @@ const RULE = SCRIPT.match(/^RULE="(.*)"$/m)?.[1] ?? "";
  * what the assertions below read.
  *
  * The global git configuration is pointed at /dev/null. Nothing these functions
- * run reads it any more — the ending stopped asking `git config --get` when that
- * answer became prep's (docs/adr/0027) — and the pin stays so that a read added
- * back gets a fixed answer here rather than whatever this machine commits under.
+ * run reads it — the git identity is prep's to report — and the pin stays so
+ * that a read added back gets a fixed answer here rather than whatever this
+ * machine commits under.
  */
 function run(functions: string[], snippet: string): string {
   const result = Bun.spawnSync({
@@ -59,19 +58,17 @@ function run(functions: string[], snippet: string): string {
 }
 
 /** The closing message, for a run that reached the end. */
-function closing(options: {
-  projectReady: boolean;
-  gaps?: string;
-  links?: string;
-  loggedIn?: boolean;
-  skillsUnnamed?: boolean;
-}): string {
+function closing(
+  options: {
+    gaps?: string;
+    links?: string;
+    loggedIn?: boolean;
+    skillsUnnamed?: boolean;
+  } = {},
+): string {
   return run(
-    ["login_shell", "env_line", "announce_next_action", "claude_login_note", "closing_message"],
+    ["login_shell", "env_line", "announce_next_action", "closing_message"],
     [
-      `PROJECT_READY=${options.projectReady ? 1 : 0}`,
-      "PROJECT_DIR=/home/somebody/a-project",
-      "GH_BIN=/home/somebody/.local/bin/gh",
       `gh() { return ${options.loggedIn ? 0 : 1}; }`,
       `FAILED_GAPS=${JSON.stringify(options.gaps ?? "")}`,
       `FAILED_LINKS=${JSON.stringify(options.links ?? "")}`,
@@ -81,103 +78,58 @@ function closing(options: {
   );
 }
 
-/** What claude_login_note prints, taken from the script rather than repeated here. */
-const note = (): string => run(["claude_login_note"], "claude_login_note");
-
 /** Everything the ending prints before it turns to reference. */
 const beforeReference = (ending: string): string => ending.split("==> For reference")[0] ?? "";
 
 /** Everything from the reference heading on. */
 const reference = (ending: string): string => ending.split("==> For reference")[1] ?? "";
 
-describe("the stop in front of the GitHub login", () => {
-  // gh answers every call with a failure, which is what a machine with no login
-  // does to `gh auth status`. fail() exits 1, so the snippet's own status is
-  // taken rather than propagated.
-  const stopped = run(
-    ["fail", "login_shell", "env_line", "claude_login_note", "require_github_login"],
-    [
-      'STEP="9/10 project"',
-      "SCRIPT_URL=https://example.invalid/bootstrap.sh",
-      "GH_BIN=/home/somebody/.local/bin/gh",
-      "gh() { return 1; }",
-      "require_github_login || true",
-    ].join("\n"),
-  );
+describe("the ending", () => {
+  const ending = closing();
 
-  test("names the GitHub login it stopped for", () => {
-    expect(stopped).toInclude("/home/somebody/.local/bin/gh auth login --git-protocol https --web");
-    expect(stopped).toInclude("https://github.com/login/device");
-  });
-
-  test("names the Claude Code login in the same message, word for word", () => {
-    expect(stopped).toInclude(note());
-  });
-
-  test("says the machine keeps what it has, so the second run is cheap", () => {
-    expect(stopped).toInclude("Everything installed so far stays installed");
-  });
-});
-
-describe("a run that set the project up", () => {
-  const ending = closing({ projectReady: true });
-
-  test("highlights starting work, and nothing else", () => {
-    expect(beforeReference(ending)).toInclude("cd /home/somebody/a-project");
-    expect(beforeReference(ending)).toInclude("claude");
+  test("names prep chef as the one next action", () => {
+    expect(beforeReference(ending)).toInclude("prep chef");
     expect(ending.match(/Next:/g)).toHaveLength(1);
   });
 
-  test("leads the block with the line that makes those commands findable", () => {
+  test("leads the block with the line that makes that command findable", () => {
     const block = beforeReference(ending);
-    expect(block.indexOf("/.local/share/prep/env.sh")).toBeLessThan(block.indexOf("cd /home"));
+    expect(block.indexOf("/.local/share/prep/env.sh")).toBeLessThan(block.indexOf("prep chef"));
   });
 
-  test("keeps the logins and the chef command as reference", () => {
-    expect(reference(ending)).toInclude(note());
-    expect(reference(ending)).toInclude("Codex");
-    expect(reference(ending)).toInclude("prep chef");
-  });
-
-  test("says nothing about the machine-only path", () => {
+  // The run asks for no project, so the ending has none to name and sends
+  // nobody to fetch one.
+  test("names no project, and asks for none", () => {
+    expect(ending).not.toInclude("project");
     expect(ending).not.toInclude("git clone");
     expect(ending).not.toInclude("prep setup");
-    expect(ending).not.toInclude("git config --global");
-  });
-});
-
-describe("a run that stopped at the machine", () => {
-  const ending = closing({ projectReady: false });
-
-  test("highlights getting the project, and nothing else", () => {
-    expect(beforeReference(ending)).toInclude('git clone "<git url>" ~/my-project');
-    expect(beforeReference(ending)).toInclude("prep setup ~/my-project");
-    expect(ending.match(/Next:/g)).toHaveLength(1);
+    expect(ending).not.toInclude("cd ");
   });
 
   test("does not send anybody back through the one-liner", () => {
     expect(ending).not.toInclude("curl");
     expect(ending).not.toInclude("bootstrap.sh");
-    expect(ending).not.toInclude("PREPARED_REPO");
   });
 
-  // The ending used to name the GitHub login and the git identity itself, each
-  // behind a check it ran in its own shell. Both are prep's to report now
-  // (docs/adr/0027), and these hold that the script stopped rather than that it
-  // was quietly moved: the commands are gone, and so are the reads behind them.
-  test("names neither the GitHub login nor the git identity", () => {
+  test("keeps the logins and what chef reports as reference", () => {
+    expect(reference(ending)).toInclude("paid account");
+    expect(reference(ending)).toInclude("Codex");
+    expect(reference(ending)).toInclude("prep chef reports what this machine still owes you");
+  });
+
+  // The GitHub login and the git identity are pass items, which prep chef
+  // names. The ending says that chef reports them, and runs nothing for either.
+  test("names neither the GitHub login command nor the git identity command", () => {
     expect(ending).not.toInclude("auth login");
     expect(ending).not.toInclude("github.com/login/device");
     expect(ending).not.toInclude("git config --global");
   });
 
-  test("says the same thing whatever gh answers, because it no longer asks", () => {
-    expect(closing({ projectReady: false, loggedIn: true })).toBe(
-      closing({ projectReady: false, loggedIn: false }),
-    );
+  test("says the same thing whatever gh answers, because it does not ask", () => {
+    expect(closing({ loggedIn: true })).toBe(closing({ loggedIn: false }));
   });
 
-  test("points at prep chef instead, once, and says what it will report", () => {
+  test("says what chef reports, once", () => {
     // The pointer itself, not every mention of the command: the failed-links
     // list names `prep chef` too, for a different reason and only when it has
     // something in it.
@@ -187,22 +139,10 @@ describe("a run that stopped at the machine", () => {
     expect(reference(ending)).toInclude("git name and email");
     expect(reference(ending)).toInclude("login for each agent CLI");
   });
-
-  test("still says why the clone above may need a login, without asking whether it does", () => {
-    // The one fact the deleted block carried that is about this run's next action
-    // rather than about the machine. It names no command and reads nothing, so it
-    // survives the move without deciding anything (docs/adr/0027).
-    expect(reference(ending)).toInclude("404");
-    expect(reference(ending)).toInclude("If that repository is private");
-  });
-
-  test("the cloning ending says nothing about it, having already cloned", () => {
-    expect(closing({ projectReady: true })).not.toInclude("404");
-  });
 });
 
 describe("gaps that would not install", () => {
-  const ending = closing({ projectReady: true, gaps: "  brew install ripgrep\n" });
+  const ending = closing({ gaps: "  brew install ripgrep\n" });
 
   test("are reported under reference rather than as the next action", () => {
     expect(reference(ending)).toInclude("brew install ripgrep");
@@ -210,7 +150,7 @@ describe("gaps that would not install", () => {
   });
 
   test("are left out entirely when everything installed", () => {
-    expect(closing({ projectReady: true })).not.toInclude("would not install");
+    expect(closing()).not.toInclude("would not install");
   });
 });
 
@@ -219,7 +159,7 @@ describe("gaps that would not install", () => {
 // Both lists are about this run rather than about what always
 // holds, so they sit together at the top of the reference block.
 describe("tools this run could not give their own name", () => {
-  const ending = closing({ projectReady: true, links: "  bat (this machine has no batcat)\n" });
+  const ending = closing({ links: "  bat (this machine has no batcat)\n" });
 
   test("are reported under reference rather than as the next action", () => {
     expect(reference(ending)).toInclude("bat (this machine has no batcat)");
@@ -227,15 +167,15 @@ describe("tools this run could not give their own name", () => {
   });
 
   test("are left out entirely when every link landed", () => {
-    expect(closing({ projectReady: true })).not.toInclude("installed under another name");
+    expect(closing()).not.toInclude("installed under another name");
   });
 });
 
-// skillshare is installed at step 6 and initialised only from a repository the
+// skillshare is installed at step 5 and initialised only from a repository the
 // run was given (scripts/CONTEXT.md). A run given none ends with the command that
 // does it, the repository left for the person to fill in.
 describe("a skills repository nobody named", () => {
-  const ending = closing({ projectReady: true, skillsUnnamed: true });
+  const ending = closing({ skillsUnnamed: true });
 
   test("is handed over as the init command, under reference", () => {
     const command = 'skillshare init --remote "<skills repo url>" --git-root root';
@@ -244,17 +184,6 @@ describe("a skills repository nobody named", () => {
   });
 
   test("is not mentioned when skillshare was already set up or was given one", () => {
-    expect(closing({ projectReady: true })).not.toInclude("skillshare");
-  });
-});
-
-describe("the Claude Code login", () => {
-  // The two runs above each assert the note reaches them. This asserts the other
-  // half: that it is one wording rather than two that happen to agree today.
-  test("is written once, and both places call for it rather than repeating it", () => {
-    expect(shellFunction("claude_login_note")).toInclude("paid account");
-    expect(shellFunction("require_github_login")).toInclude("$(claude_login_note)");
-    expect(shellFunction("closing_message")).toInclude("\n  claude_login_note\n");
-    expect(SCRIPT.match(/paid account/g)).toHaveLength(1);
+    expect(closing()).not.toInclude("skillshare");
   });
 });

@@ -1,7 +1,7 @@
 # ADR-0020: The repository is public on GitHub, under a personal account
 
 **Date:** 2026-08-05
-**Sources:** ADR-0009, ADR-0017
+**Sources:** ADR-0009
 
 ## Context
 
@@ -10,10 +10,10 @@ repository. `raw.githubusercontent.com` carries no browser session and no `gh`
 token, so if the repository is private the one-liner comes back 404 for every
 reader — including the invited ones it is written for.
 
-The chain cannot open that door from the inside. The script is what installs
-`gh` and stops in front of the GitHub login (ADR-0017); the fetch that delivers
-the script happens before either. Link zero has to sit outside authentication or
-there is no chain.
+The chain cannot open that door from the inside. The fetch that delivers the
+script happens before anything is installed, and the script makes no login at
+all (ADR-0009). Link zero has to sit outside authentication or there is no
+chain.
 
 The script also reads a contract: `prep chef --json`, built from the same tree.
 A change to the contract and the change to its consumer belong in one commit,
@@ -34,9 +34,9 @@ work happens there.**
    `package.json` names one author, and every commit has one. If an
    organisation becomes the right owner, the move is a transfer, which leaves a
    redirect behind.
-4. **Two published strings name the home**, and they are the only ones:
-   `SCRIPT_URL` and `PREP_REPO` in `scripts/bootstrap.sh`, quoted in `README.md`
-   and in the script's own header.
+4. **Two published strings name the home**, and they are the only ones: the
+   one-liner's URL, quoted in `README.md` and in the script's own header, and
+   `PREP_REPO` in `scripts/bootstrap.sh`.
 
 ## Rationale
 

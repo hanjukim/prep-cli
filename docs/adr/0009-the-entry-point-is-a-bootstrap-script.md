@@ -4,14 +4,14 @@
 
 ## Context
 
-prep was designed against programmers. Both commands assume a person typing in a
-terminal, and on a gap they print a command and leave running it to that person.
+prep was designed against programmers. It assumes a person typing in a
+terminal, and on a gap it prints a command and leaves running it to that person.
 That person reads the command, pastes it, and fixes it when it fails.
 
 The audience widened. Somebody who has never used a CLI starts vibe coding with
-this tool. They set out from one prepared project.
+this tool, on a machine that holds none of it yet.
 
-To reach `prep setup` they first have to cross a chain — open a terminal, get a
+To reach `prep chef` they first have to cross a chain — open a terminal, get a
 package manager, get git and bun, fetch prep, put it on PATH. prep installs none
 of it. brew is `kind: "manual"` in the registry, so it yields an install script
 URL and nothing else.
@@ -32,14 +32,15 @@ one line, and the script is the only thing that changes the machine.**
    that with bun and runs it. **prep decides, the script executes.**
    `registry.ts` stays the single answer to "what should the machine be
    holding". The links the script carries itself are the ones a run cannot do
-   without: Claude Code (ADR-0013), Node and gh (ADR-0017), and skillshare
+   without: Claude Code (ADR-0013), Node (ADR-0017), and skillshare
    (`scripts/CONTEXT.md`).
-3. **The script owns the order.** Open the chain, read `prep chef --json` and
-   close the gaps, then clone the project and run `prep setup` in it, only if a
-   repository is named.
-4. **The script does not move the boundary between prep's commands.** chef
-   reads and setup writes (ADR-0027). The script calls the two in order and
-   decides nothing either of them decides.
+3. **The script owns the order.** Open the chain, then read `prep chef --json`
+   and close the gaps. It asks for no project and clones none: what a person
+   works on is theirs to choose.
+4. **The script does not read what chef reads.** The run ends with `prep chef`
+   as its next action. The GitHub login, the git identity and the harness
+   logins are chef's **pass** items, and the script asks none of them in its own
+   shell: the same question in two places is two answers free to drift.
 5. **The script is not prep.** prep's execution rules govern what prep runs in a
    person's place, and they do not reach an install script the person runs
    themselves. The script running `sudo` does not trip over them either.
@@ -61,17 +62,16 @@ one line, and the script is the only thing that changes the machine.**
 
 ## Considered Options
 
-- **Having setup take care of the machine.** That plan makes a project command
-  change the machine. The first screen of a project command becomes an approval
-  prompt for a package manager install, and for somebody whose machine is
-  already set up, a machine check gets bolted onto the front of every run. It
-  was dropped for that.
+- **prep closing the gaps itself.** A chef that installed a missing harness once
+  a person approved was tried. It was a second executor, it stopped short of the
+  tools whose commands need `sudo`, and it offered installs on one platform and
+  not the other. It was dropped for that.
 
 ## Consequences
 
-- A beginner types one command, and answers what the script asks.
-- **prep has no reason to start a process.** Changing the machine collapses onto
-  the script alone.
+- A beginner types one command, and is asked nothing on the way.
+- **prep has no reason to start a process** beyond the fixed read-only questions
+  its pass items ask. Changing the machine collapses onto the script alone.
 - Harness login stays a person's step. The first `claude` run authenticates
   through a browser, which the script cannot do for anybody. At least one
   manual step is left for a beginner, and the script names it.

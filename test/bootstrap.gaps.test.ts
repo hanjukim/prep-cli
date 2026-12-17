@@ -58,6 +58,17 @@ describe("installCommands", () => {
     expect(commands).not.toContain("sudo apt install -y fd-find");
   });
 
+  // gh is not a link the script installs itself, so it arrives the way ripgrep
+  // does: chef names it, and this reader hands over the registry's command.
+  test("names gh as a gap on both platforms, like any other tool", () => {
+    expect(installCommands(chef("darwin", { brew: "/opt/homebrew/bin/brew" }))).toContain(
+      "brew install gh",
+    );
+    expect(installCommands(chef("linux", { apt: "/usr/bin/apt" }))).toContain(
+      "sudo apt install -y gh",
+    );
+  });
+
   test("says nothing about a tool that is already here", () => {
     const commands = installCommands(chef("darwin", { brew: "b", rg: "/usr/bin/rg" }));
     expect(commands).not.toContain("brew install ripgrep");

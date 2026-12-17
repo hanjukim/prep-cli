@@ -1,7 +1,7 @@
 {
   "name": "prep-cli",
   "version": "0.1.0-beta.0",
-  "description": "Project and machine setup CLI for coding agents: it reads, reports, and seeds the guidance file.",
+  "description": "Machine setup CLI for coding agents: it reads a machine and reports what it still lacks.",
   "license": "MIT",
   "author": "Hanju Kim",
   "type": "module",

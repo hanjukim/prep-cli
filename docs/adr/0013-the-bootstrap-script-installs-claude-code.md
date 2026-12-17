@@ -38,10 +38,10 @@ native installer, and does not go through the registry for it.**
 
 ## Rationale
 
-- **A harness is not a gap, it is a link.** A gap is something the project
-  stands without — a missing `fd` is an inconvenience. Without a harness there
-  is nobody to hand the project to. That puts it with the links ahead of it,
-  not with the gaps behind.
+- **A harness is not a gap, it is a link.** A gap is something the machine
+  works without — a missing `fd` is an inconvenience. The machine this chain
+  builds is built to work in Claude Code, so without it the chain has not
+  arrived. That puts it with the links ahead of it, not with the gaps behind.
 - **The native route is what the vendor recommends.** One command covers macOS,
   Linux, and WSL, it wants neither `sudo` nor a package manager, and it
   auto-updates.
@@ -63,8 +63,8 @@ native installer, and does not go through the registry for it.**
 
 ## Consequences
 
-- **One manual step is left for a beginner: login.** That is where the script
-  stops and explains.
+- **One manual step is left for a beginner: login.** The run ends by naming
+  it.
 
 ## PATH
 

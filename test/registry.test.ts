@@ -106,32 +106,10 @@ describe("registry", () => {
   });
 
   test("the harnesses come out of the table itself, in table order", () => {
-    // Two callers ask what a harness is — chef, to install one, and setup, to
-    // hand a project over. Both read this, so neither can grow a list of its own.
+    // The bootstrap script's gap reader asks what a harness is through this, so
+    // it cannot grow a list of its own.
     const fromTable: ToolSpec[] = all().filter((spec) => spec.tier === "harness");
     expect(fromTable).toEqual(harnesses());
-  });
-
-  test("every harness carries the command that hands a project to it", () => {
-    for (const spec of harnesses()) {
-      expect(spec.handoffCommand).toBeDefined();
-      // It starts the harness itself. A command naming any other binary would
-      // send somebody to a tool prep never checked for.
-      expect(spec.handoffCommand!.startsWith(`${spec.binary} `)).toBe(true);
-      expect(spec.handoffCommand).toContain("setup-matt-pocock-skills");
-    }
-  });
-
-  test("nothing but a harness carries one — nothing hands a project to ripgrep", () => {
-    for (const spec of all().filter((s) => s.tier !== "harness")) {
-      expect(spec.handoffCommand).toBeUndefined();
-    }
-  });
-
-  test("a handoff command quotes the skill, so no shell reads part of it as a variable", () => {
-    for (const spec of harnesses()) {
-      expect(spec.handoffCommand).toMatch(/^\S+ '[^']+'$/);
-    }
   });
 
   test("every entry has a default binary name", () => {

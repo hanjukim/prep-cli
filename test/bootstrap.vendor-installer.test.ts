@@ -54,7 +54,7 @@ function install(installer: string | null) {
         'STEP=""',
         ...["step", "on_error", "run_installer"].map(shellFunction),
         "trap on_error ERR",
-        'step "6/10 Claude Code and skillshare"',
+        'step "5/7 Claude Code and skillshare"',
         `run_installer "${url}"`,
         "echo 'The run went on.'",
         'IFS= read -r line || line=""',
@@ -103,7 +103,7 @@ describe("run_installer", () => {
 
     expect(run.output).toInclude("Installing.");
     expect(run.code).toBe(42);
-    expect(run.output).toInclude("Stopped during: 6/10 Claude Code and skillshare");
+    expect(run.output).toInclude("Stopped during: 5/7 Claude Code and skillshare");
     expect(run.output).not.toInclude("The run went on.");
     expect(run.leftovers).toEqual([]);
   });
@@ -112,15 +112,13 @@ describe("run_installer", () => {
     const run = install(null);
 
     expect(run.code).not.toBe(0);
-    expect(run.output).toInclude("Stopped during: 6/10 Claude Code and skillshare");
+    expect(run.output).toInclude("Stopped during: 5/7 Claude Code and skillshare");
     expect(run.output).not.toInclude("The run went on.");
     expect(run.leftovers).toEqual([]);
   });
 
-  // The one `curl … | bash` left is the one-liner, quoted back to a person who
-  // has to run this script again.
   test("runs both vendor installers, and pipes neither into a shell", () => {
-    expect(SCRIPT.match(/^\s*curl\b.*\|\s*bash$/gm)).toEqual(["  curl -fsSL $SCRIPT_URL | bash"]);
+    expect(SCRIPT.match(/^\s*curl\b.*\|\s*bash$/gm)).toBeNull();
     expect(SCRIPT).toMatch(/^\s*run_installer https:\/\/bun\.sh\/install$/m);
     expect(SCRIPT).toMatch(/^\s*run_installer "\$CLAUDE_INSTALL_URL"$/m);
   });
