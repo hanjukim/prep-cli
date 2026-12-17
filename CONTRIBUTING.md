@@ -58,6 +58,26 @@ Two documents carry the design, and neither is a changelog.
 Add a record when a choice would otherwise have to be re-argued from scratch by
 whoever meets it next. Ordinary work does not need one.
 
+**A record whose subject has left is deleted.** When the tool or concept a
+record exists to decide about is gone from the repository and from the machine
+the bootstrap script builds, the record goes, and so does the record that
+removed it. With it, in the same commit:
+
+- A decision in it that still holds and is about something else moves first, to
+  the record that governs that thing.
+- Every record that cites it loses the citation. A Status line that pointed at
+  it says in its own words what it still needs, and a Sources line drops it.
+- Its number is not reused, so a citation in git history still names one
+  record.
+
+A record is kept so that whoever meets its decision next does not argue it
+again. Nobody meets a decision about something that is no longer here, and
+every record left in `docs/adr/` is read by everyone who reads that folder. The
+text stays in git history: whoever proposes bringing the thing back finds the
+removal with `git log -- docs/adr/`. Everything short of that — a decision
+narrowed, replaced or reversed about something still here — keeps its record
+and gets a Status line.
+
 **A change that removes a concept owes a search.** When a diff deletes a module,
 a type or a term, search what is left — source comments, `scripts/`, both
 `CONTEXT.md` files — for the deleted names and for the words that described
