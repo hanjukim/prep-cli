@@ -2,9 +2,7 @@
 #
 # The first thing a person runs (docs/adr/0009).
 #
-# The terms below are defined in CONTEXT.md beside this file. prep's own
-# vocabulary is the one at the repository root, and CONTEXT-MAP.md says which is
-# which.
+# The terms below are defined in GLOSSARY.md at the repository root.
 #
 #   curl -fsSL https://raw.githubusercontent.com/hanjukim/prep-cli/main/scripts/bootstrap.sh | bash
 #

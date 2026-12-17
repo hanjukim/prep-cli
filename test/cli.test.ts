@@ -280,7 +280,7 @@ describe("chef reads the machine alone", () => {
   });
 
   test("the pass checks are the only processes any source file starts", () => {
-    // pass.ts's fixed read-only questions are the glossary's **pass** entry — a
+    // pass.ts's fixed read-only questions are what answers the **pass** items — a
     // second file spawning is a boundary broken, not a feature added.
     const started: string[] = [];
     for (const relative of new Bun.Glob("**/*.ts").scanSync("src")) {

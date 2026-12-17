@@ -33,7 +33,7 @@ inside a module has crossed a seam that exists on purpose — take the boundary 
 an argument instead. One suite is the exception on purpose: the spawn
 boundary's own tests in `test/pass.test.ts` start real processes — `true`,
 `false`, `sleep`, never a real `gh`, `claude` or `codex` — because a fake
-cannot vouch for the one module allowed to spawn (**pass** in `CONTEXT.md`).
+cannot vouch for the one module allowed to spawn (`src/pass.ts`).
 
 The report snapshots in `test/__snapshots__/` hold the exact prose a person
 sees. Wording is part of the output, so a deliberate change to it updates the
@@ -43,12 +43,12 @@ snapshot in the same commit as the change that caused it.
 
 Two documents carry the design, and neither is a changelog.
 
-- **`CONTEXT.md`** is the domain language: one entry per term the code is built
-  out of, each with the argument for why it is that way. When a term's meaning
-  changes, the entry changes with it, in the same commit. There are two of these
-  — prep's at the root and the bootstrap script's in `scripts/` — and
-  `CONTEXT-MAP.md` says which one a term belongs in. A term that the script uses
-  and prep does not goes in the script's.
+- **`GLOSSARY.md`** is the domain language, prep's and the bootstrap script's
+  in one file: one or two sentences per term saying what it is, and the words
+  to avoid for it. It holds no argument and no implementation detail. Why the
+  code is shaped as it is goes in a comment beside that code, or in a record
+  when it clears the bar below. When a term's meaning changes, the entry changes
+  with it, in the same commit.
 - **`docs/adr/`** holds one record per decision: why it was made, since the
   code already says what it is. Every page states what holds today and nothing
   else. A record carries no change history and no Status line: a record in the
@@ -62,9 +62,9 @@ Two documents carry the design, and neither is a changelog.
 3. **The result of a real trade-off.** There were alternatives, and one was
    picked for reasons.
 
-A decision that misses any of them gets no record. The commit message and the
-`CONTEXT.md` entry it changes answer it, and a record already in the folder
-that misses one is deleted.
+A decision that misses any of them gets no record. The commit message answers
+it, and a comment beside the code where its reader needs the reason. A record
+already in the folder that misses one is deleted.
 
 **When a decision changes, the old record goes.** A new record states the new
 decision and lists the old approach under **Considered Options** — "we did
@@ -79,7 +79,7 @@ ever used, so a citation in git history names one record.
 
 **A change that removes a concept owes a search.** When a diff deletes a module,
 a type, a term or a record, search what is left — source comments, `scripts/`,
-both `CONTEXT.md` files, the other records — for the deleted names and for the
+`GLOSSARY.md`, the other records — for the deleted names and for the
 words that described them, and put what the search found in the review. A
 citation of a deleted record moves to the record that holds the decision now,
 or goes. A comment that still describes the removed thing compiles and passes,

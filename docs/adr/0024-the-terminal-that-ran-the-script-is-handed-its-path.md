@@ -121,8 +121,8 @@ asked of everybody falls through three of them:
 - **The script writes what it depends on.** Taking bun's installer at its word
   that a rc got written is the same shape as taking `command -v` at its word
   about which machine a tool belongs to, which the script already refuses
-  (`scripts/CONTEXT.md`, "A tool this machine holds is one installed for this
-  machine").
+  (the guard in `scripts/bootstrap.sh` that refuses an executable under
+  `/mnt`).
 - **`source ~/.bashrc` was not chosen, though it is what the person ran.** It is
   wrong on three counts: it names one rc out of the several the script may have
   written to, on a machine where bun's installer wrote nothing it sources a file
