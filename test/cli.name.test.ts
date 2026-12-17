@@ -2,10 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
 import { type RunDeps, type RunResult, run as runCli } from "../src/cli.ts";
-import type { WhichFn } from "../src/types.ts";
+import type { CompareFn, WhichFn } from "../src/types.ts";
+
+/** prep's clone is main's own commit. */
+const CURRENT: CompareFn = async () => ({ status: "identical" });
 
 /**
- * The reading subcommand is `chef`, and it is the only one.
+ * The subcommand that reads the machine is `chef`.
  *
  * `doctor` was renamed outright rather than aliased, and `setup` was removed
  * when prep stopped working on a project. Both are refused like any other word,
@@ -18,7 +21,7 @@ import type { WhichFn } from "../src/types.ts";
 const FOUND: WhichFn = (binary) => `/usr/bin/${binary}`;
 
 function run(argv: readonly string[], deps: RunDeps = {}): Promise<RunResult> {
-  return runCli(argv, { which: FOUND, check: () => true, ...deps });
+  return runCli(argv, { which: FOUND, check: () => true, compare: CURRENT, ...deps });
 }
 
 /** A machine with nothing on it, so a run is decided by its arguments rather than its tools. */

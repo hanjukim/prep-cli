@@ -7,10 +7,15 @@ standard tools, the agent CLIs — with the command or the document that closes
 each gap, and the things only you can close: the GitHub login, the git name and
 email every commit needs, and a login for each agent CLI installed here.
 
-**prep changes nothing.** Every path through it is a read, a decision, and a
-report. It prints a command; a person runs it. The only processes it starts are
-a handful of fixed read-only questions — `gh auth status`, `git config --get` —
-and it never opens what they print.
+**`prep chef` changes nothing.** Every path through it is a read, a decision,
+and a report. It prints a command; a person runs it. The only processes it
+starts are a handful of fixed read-only questions — `gh auth status`,
+`git config --get` — and it never opens what they print. In its human report it
+also asks GitHub whether a newer prep is on main, and says so in one line when
+there is.
+
+**`prep upgrade`** changes one thing, and only when you type it: prep's own
+clone.
 
 What a project's `AGENTS.md` or `CLAUDE.md` says, which skills write it, and
 which plugins it runs are yours to choose. prep reads no project and writes into
@@ -58,10 +63,22 @@ prep chef
 
 ```
 prep chef [--json]
+prep upgrade
 ```
 
-`--json` prints the report as data instead of prose. chef takes no path: it
+`--json` prints chef's report as data instead of prose. chef takes no path: it
 reads the machine and nothing else.
+
+`prep upgrade` updates prep's own clone with the commands the bootstrap script
+runs for it — `git pull --ff-only`, `bun install --frozen-lockfile`, `bun link` —
+and shows their output as it goes. It stops at the first one that fails. A
+clone whose history has diverged is refused rather than merged, and git stops
+before it overwrites local changes. Then run `prep chef`: a newer prep may name
+gaps the old one did not.
+
+`prep chef` ends with `This prep is N commits behind main. Run: prep upgrade`
+when main has commits your clone lacks. It waits at most two seconds for
+GitHub's answer, says nothing when there is none, and never asks under `--json`.
 
 `chef` was called `doctor`, and the old spelling is not accepted — there is one
 name per thing here. The register is a kitchen's, which is what makes the report's
@@ -72,9 +89,9 @@ Exit codes keep an observation apart from a failure:
 
 | Code | Meaning |
 | --- | --- |
-| 0 | no gaps |
+| 0 | `chef` found no gaps, or `upgrade` updated prep |
 | 1 | `chef` found gaps |
-| 2 | tool error |
+| 2 | tool error, or `upgrade` found no clone or one of its commands failed |
 
 A pass item — an account nobody has opened — never moves the exit code.
 

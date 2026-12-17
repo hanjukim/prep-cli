@@ -1,4 +1,4 @@
-# ADR-0009: The entry point is a bootstrap script, and it is the only thing that changes the machine
+# ADR-0009: The entry point is a bootstrap script, and it is the only thing that changes the machine's tools
 
 **Date:** 2026-08-01
 
@@ -22,7 +22,7 @@ exists before it runs.
 ## Decision
 
 **The entry point is a bootstrap shell script outside prep. A person runs that
-one line, and the script is the only thing that changes the machine.**
+one line, and the script is the only thing that changes the machine's tools.**
 
 1. **The script opens the chain.** It installs what has to stand before prep
    can run, then fetches prep and links it. The links and their order live in
@@ -70,8 +70,9 @@ one line, and the script is the only thing that changes the machine.**
 ## Consequences
 
 - A beginner types one command, and is asked nothing on the way.
-- **prep has no reason to start a process** beyond the fixed read-only questions
-  its pass items ask. Changing the machine collapses onto the script alone.
+- **prep starts no process to change the machine's tools.** Its pass items ask
+  fixed read-only questions, and its own clone is updated on request
+  (ADR-0033). Changing the machine's tools collapses onto the script alone.
 - Harness login stays a person's step. The first `claude` run authenticates
   through a browser, which the script cannot do for anybody. At least one
   manual step is left for a beginner, and the script names it.

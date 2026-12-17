@@ -9,9 +9,22 @@ it.
 ### prep
 
 **chef**:
-prep's one subcommand, `prep chef [--json]`. It reads the machine, reports its
-**gaps** and **pass** items, and changes nothing.
+The subcommand that reads the machine, `prep chef [--json]`. It reports its
+**gaps** and **pass** items, and changes nothing. Without `--json` it may end
+with the **update notice**.
 _Avoid_: doctor, check, audit, lint
+
+**upgrade**:
+The subcommand `prep upgrade`. It updates prep's own clone with the commands
+the **bootstrap script**'s prep step runs there, and names `prep chef` as the
+**next action**.
+_Avoid_: self-update
+
+**update notice**:
+The one line human-mode **chef** adds to stderr after its report when main has
+commits prep's clone lacks, with how many and `prep upgrade`. Absent under
+`--json` and whenever GitHub gives no answer.
+_Avoid_: update check, version warning
 
 **harness**:
 An agent CLI the machine is built to work in: `claude-code` or `codex`, and no
@@ -50,8 +63,9 @@ where there is one. There is no third kind.
 
 **bootstrap script**:
 `scripts/bootstrap.sh`, the one line a person runs before prep exists. It builds
-the **chain**, then closes the **gaps** `prep chef --json` names, and it is the
-only thing that changes the machine.
+the **chain**, then closes the **gaps** `prep chef --json` names. Apart from
+**upgrade** updating prep's own clone, it is the only thing that changes the
+machine.
 _Avoid_: installer, wizard, provisioning
 
 **chain**:

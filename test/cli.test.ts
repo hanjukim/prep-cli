@@ -2,12 +2,16 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
 import { type RunDeps, type RunResult, run as runCli } from "../src/cli.ts";
-import type { WhichFn } from "../src/types.ts";
+import type { CompareFn, WhichFn } from "../src/types.ts";
+
+/** prep's clone is main's own commit. */
+const CURRENT: CompareFn = async () => ({ status: "identical" });
 
 function run(argv: readonly string[], deps: RunDeps = {}): Promise<RunResult> {
   // The check fake answers yes to everything, so chef's pass half is a
-  // constant here and no test starts a real process.
-  return runCli(argv, { which: () => null, check: () => true, ...deps });
+  // constant here and no test starts a real process. The clone is main's own
+  // commit, so no update notice is asked of GitHub or added to stderr.
+  return runCli(argv, { which: () => null, check: () => true, compare: CURRENT, ...deps });
 }
 
 function fakeWhich(found: Record<string, string>): WhichFn {
@@ -279,15 +283,16 @@ describe("chef reads the machine alone", () => {
     expect(result.stdout).toContain("Pass (4)");
   });
 
-  test("the pass checks are the only processes any source file starts", () => {
-    // pass.ts's fixed read-only questions are what answers the **pass** items — a
-    // second file spawning is a boundary broken, not a feature added.
+  test("the pass checks and upgrade's commands are the only processes any source file starts", () => {
+    // pass.ts asks the fixed read-only questions that answer the **pass** items,
+    // and upgrade-runner.ts runs the commands that update prep's own clone. A
+    // third file spawning is a boundary broken, not a feature added.
     const started: string[] = [];
     for (const relative of new Bun.Glob("**/*.ts").scanSync("src")) {
       const source = readFileSync(`src/${relative}`, "utf8");
       if (/Bun\.spawn|child_process|execSync/.test(source)) started.push(relative);
     }
-    expect(started).toEqual(["pass.ts"]);
+    expect(started.toSorted()).toEqual(["pass.ts", "upgrade-runner.ts"]);
   });
 });
 
@@ -298,7 +303,7 @@ describe("argument parsing", () => {
     expect(result.stderr).toContain("Unknown flag: --dry-run");
   });
 
-  test("--help names chef alone", async () => {
+  test("--help names no path", async () => {
     const usage = (await run(["--help"])).stdout;
     expect(usage).toContain("prep chef");
     expect(usage).not.toContain("[path]");

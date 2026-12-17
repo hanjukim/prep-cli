@@ -1,12 +1,16 @@
 #!/usr/bin/env bun
 
+import { compareWithMain } from "./compare.ts";
 import { runPass, spawnCheck, withProgress } from "./pass.ts";
 import { UnsupportedPlatformError, detectPlatform } from "./platform.ts";
+import { readPrepDir } from "./prep-dir.ts";
 import { bunWhich, checkAll } from "./probe.ts";
 import { all, passItems } from "./registry.ts";
 import { renderHuman } from "./report/human.ts";
 import { renderJson } from "./report/json.ts";
-import type { CheckFn, WhichFn } from "./types.ts";
+import { INDENT } from "./report/layout.ts";
+import { spawnCommand } from "./upgrade-runner.ts";
+import type { CheckFn, CommandFn, CompareFn, PrepDir, PrepDirFn, WhichFn } from "./types.ts";
 
 export type RunDeps = {
   /** A platform string used instead of detection. Lets tests cover macOS and Linux without either machine. */
@@ -23,6 +27,19 @@ export type RunDeps = {
    * terminal, so `run` itself never reads process state.
    */
   progress?: (text: string) => void;
+  /**
+   * How upgrade finds the directory prep runs from, the one that holds the real
+   * `src/`. Tests replace it the way they replace `which`, so no test reads the
+   * file system.
+   */
+  prepDir?: PrepDirFn;
+  /** How upgrade runs each of its commands. Tests replace it, so no test starts git or bun. */
+  runCommand?: CommandFn;
+  /**
+   * How human-mode chef asks GitHub whether main has commits prep's clone
+   * lacks. Tests replace it, so no test reaches the network.
+   */
+  compare?: CompareFn;
 };
 
 export type RunResult = { stdout: string; stderr: string; exitCode: number };
@@ -37,15 +54,21 @@ const EXIT_ERROR = 2;
 
 const USAGE = [
   "Usage: prep chef [--json]",
+  "       prep upgrade",
   "",
   "  chef      Check this machine for the prerequisite package manager, the standard tools, and",
-  "            the agent CLIs. Every gap is reported with what closes it; prep installs nothing.",
+  "            the agent CLIs. Every gap is reported with what closes it; chef installs nothing.",
   "            It also asks a few fixed read-only questions — GitHub login, git identity, and a",
   "            login per installed agent CLI — and reports what only you can close.",
   "",
-  "  --json    Print the report as is, instead of the human wording.",
+  "  upgrade   Update prep's own clone: git pull --ff-only, bun install --frozen-lockfile and",
+  "            bun link, run in it as the bootstrap script runs them.",
   "",
-  "Exit codes: 0 no gaps · 1 chef found gaps · 2 tool error",
+  "  --json    Print chef's report as is, instead of the human wording.",
+  "",
+  "Exit codes: 0  chef found no gaps · upgrade updated prep",
+  "            1  chef found gaps",
+  "            2  tool error · upgrade found no clone, or one of its commands failed",
 ].join("\n");
 
 function usage(): RunResult {
@@ -82,6 +105,12 @@ export async function run(argv: readonly string[], deps: RunDeps = {}): Promise<
 
   if (command === undefined) return fail("A subcommand is required.");
 
+  if (command === "upgrade") {
+    if (operands.length > 0) return fail(`upgrade takes no operand: ${operands.join(" ")}`);
+    if (json) return fail("upgrade takes no --json.");
+    return upgrade((deps.prepDir ?? readPrepDir)(), deps.runCommand ?? spawnCommand);
+  }
+
   if (command !== "chef") return fail(`Unknown subcommand: ${command}`);
 
   // chef reads the machine alone. Accepting a path would read as a project
@@ -104,6 +133,11 @@ async function chef(deps: RunDeps, json: boolean): Promise<RunResult> {
     }
     throw error;
   }
+
+  // Asked first, so its wait overlaps the pass checks' instead of adding to
+  // them. Never under --json: the bootstrap script reads that, and its timing
+  // and its stderr stay the report's own.
+  const behind = json ? null : commitsBehind(deps.compare ?? compareWithMain);
 
   const specs = all();
   const which = deps.which ?? bunWhich;
@@ -132,7 +166,71 @@ async function chef(deps: RunDeps, json: boolean): Promise<RunResult> {
   // for years — an account nobody opened is not a broken machine.
   const hasGaps = results.some((result) => result.status === "missing");
 
-  return { stdout, stderr: "", exitCode: hasGaps ? EXIT_OBSERVED : EXIT_OK };
+  const count = await behind;
+  const stderr = count ? `\nThis prep is ${count} commit${count === 1 ? "" : "s"} behind main. Run: prep upgrade\n` : "";
+
+  return { stdout, stderr, exitCode: hasGaps ? EXIT_OBSERVED : EXIT_OK };
+}
+
+/**
+ * How many commits main has that prep's clone lacks, for the update notice, or
+ * null where there is nothing to tell: the clone is current, ahead or
+ * diverged, or no answer came.
+ */
+async function commitsBehind(compare: CompareFn): Promise<number | null> {
+  try {
+    const answer = await compare();
+    return answer.status === "behind" ? answer.behindBy : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What upgrade runs in prep's clone, in order: the bootstrap script's prep
+ * step, which a test holds it to. `--ff-only` refuses diverged history rather
+ * than merging it, and git itself stops before overwriting local changes.
+ */
+const UPDATE_COMMANDS = [
+  ["git", "pull", "--ff-only"],
+  ["bun", "install", "--frozen-lockfile"],
+  ["bun", "link"],
+] as const;
+
+/**
+ * Updates prep's own clone. Each command writes to the terminal itself, so what
+ * returns here is only the line after them: the next action, or the command
+ * that stopped the run.
+ */
+async function upgrade(prepDir: PrepDir, runCommand: CommandFn): Promise<RunResult> {
+  if (!prepDir.isClone) {
+    return {
+      stdout: "",
+      stderr: [
+        `The prep at ${prepDir.path} is not a git clone, so upgrade cannot update it. Install prep with the one-liner:`,
+        "",
+        INDENT + "curl -fsSL https://raw.githubusercontent.com/hanjukim/prep-cli/main/scripts/bootstrap.sh | bash",
+        "",
+      ].join("\n"),
+      exitCode: EXIT_ERROR,
+    };
+  }
+
+  for (const argv of UPDATE_COMMANDS) {
+    const code = await runCommand(argv, prepDir.path);
+    if (code !== 0) {
+      const stderr = `\nupgrade stopped: ${argv.join(" ")} exited ${code} in ${prepDir.path}. Nothing after it ran.\n`;
+      return { stdout: "", stderr, exitCode: EXIT_ERROR };
+    }
+  }
+
+  const stdout = [
+    "",
+    `prep at ${prepDir.path} is updated.`,
+    "Next: prep chef — a newer prep may name new gaps.",
+    "",
+  ].join("\n");
+  return { stdout, stderr: "", exitCode: EXIT_OK };
 }
 
 export async function main(argv: readonly string[] = Bun.argv.slice(2)): Promise<never> {

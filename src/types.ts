@@ -187,5 +187,37 @@ export type CheckResult = {
 /** How executables are found. Tests replace it with a fake. */
 export type WhichFn = (binary: string) => string | null;
 
+/**
+ * The directory prep runs from: the one that holds its `src/`. A clone when a
+ * `.git` is there, as a directory or, in a worktree, as a file.
+ */
+export type PrepDir = { path: string; isClone: boolean };
+
+/** How prep finds its own directory. Tests replace it with a fake. */
+export type PrepDirFn = () => PrepDir;
+
+/**
+ * How upgrade runs one command in prep's directory, with the terminal's own
+ * streams. Resolves to the exit code. Tests replace it, so no test starts git
+ * or bun. The argv names a program, so an empty one cannot be written.
+ */
+export type CommandFn = (argv: readonly [string, ...string[]], cwd: string) => Promise<number>;
+
+/**
+ * How prep's clone stands against main on GitHub. `behind` means main has
+ * commits the clone lacks, `behindBy` of them; `ahead` and `diverged` mean the
+ * clone holds commits main does not. Only `behind` carries a count, because
+ * only there does the count mean anything to chef.
+ */
+export type MainComparison =
+  | { status: "behind"; behindBy: number }
+  | { status: "identical" | "ahead" | "diverged" };
+
+/**
+ * How chef asks GitHub how prep's clone stands against main. It rejects
+ * whenever no answer came. Tests replace it, so no test reaches GitHub.
+ */
+export type CompareFn = () => Promise<MainComparison>;
+
 /** One entry's wanted state paired with what the machine actually holds. */
 export type Row = { spec: ToolSpec; result: CheckResult };
