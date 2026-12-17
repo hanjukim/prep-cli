@@ -67,6 +67,8 @@ removed it. With it, in the same commit:
   the record that governs that thing.
 - Every record that cites it loses the citation. A Status line that pointed at
   it says in its own words what it still needs, and a Sources line drops it.
+- A record that stays drops what it says about the subject, and changes
+  nothing else, so no page in `docs/adr/` names it.
 - Its number is not reused, so a citation in git history still names one
   record.
 

@@ -1,11 +1,9 @@
 # ADR-0033: Skills arrive through skillshare
 
 **Date:** 2026-12-18
-**Status:** Accepted — supersedes ADR-0032's "`mattpocock-skills` is the one
-plugin the machine is given" and narrows ADR-0017 decision 7 again: the
-bootstrap script installs no plugin, and declares the official marketplace
-alone.
-**Sources:** ADR-0017, ADR-0022, ADR-0032; `skillshare init --help` and
+**Status:** Accepted — narrows ADR-0017 decision 7: the bootstrap script
+installs no plugin, and declares the official marketplace alone.
+**Sources:** ADR-0017, ADR-0022; `skillshare init --help` and
 `skillshare status` at v0.38.6; the v0.38.6 release assets and their
 `checksums.txt`; runs of `skillshare init` against a local bare repository under
 a scratch `HOME` on 2026-12-18
@@ -13,9 +11,9 @@ a scratch `HOME` on 2026-12-18
 ## Context
 
 ADR-0017 decision 7 had the bootstrap script install the harness's plugins in
-the step that installs Claude Code, and ADR-0032 left one of them:
-`mattpocock-skills` from the official marketplace. That plugin was how the
-skills this project's loop runs on reached a new machine.
+the step that installs Claude Code. One was left: `mattpocock-skills` from the
+official marketplace. That plugin was how the skills this project's loop runs
+on reached a new machine.
 
 The machine this project is worked on no longer takes them that way. Its skills
 live in one git repository that skillshare manages: skillshare keeps the
@@ -62,12 +60,20 @@ from a repository the run was given.**
    init.
 5. **No `config.yaml` is written or copied by the script.** `skillshare init`
    writes it, on the machine it describes.
+6. **mattpocock/skills is the process authority, however it arrives.**
+   Grilling, prototyping, writing specs, breaking work into tickets, domain
+   modelling, pulling a code review together — anything that judges or
+   synthesises goes to it. Narrow mechanical work with no judgement in it,
+   such as locating code or a one-to-two-file edit, goes to the subagents the
+   harness ships. How an agent words its replies is not something prep
+   installs or seeds, and `AGENTS_SEED` names no style for it.
 
 ## Rationale
 
-- **The script should give a new machine what the working one has.** ADR-0032
-  argued this for removing caveman. It applies here in the other direction: the
-  working machine has skillshare, and a new one should get it too.
+- **The script should give a new machine what the working one has.** The
+  working machine has skillshare, and a new one should get it too. A route the
+  working machine stopped using is a difference between machines that nobody
+  chose.
 - **An environment variable, not a question.** Step 9 asks for the project
   because the project is what the run is for. The skills repository is a
   person's own setup, the remote is usually an SSH url that needs a key this
@@ -84,6 +90,11 @@ from a repository the run was given.**
   machine pushes holds `skills/`, `agents/` and `extras/` at its root, so a new
   machine is initialised at the same scope. skillshare's default, `skills`,
   versions the skills alone.
+- **Decision 6 held before this record, in records about a tool that has
+  since left.** Those records were deleted (`CONTRIBUTING.md`), and what in
+  them still holds is written here, beside the skills it is about. One home
+  for the judgement line keeps every session from deciding again, and
+  differently, which side a job belongs to.
 
 ## Consequences
 

@@ -17,9 +17,8 @@ and the git identity move into the project step, the probe ahead of prep's own
 clone stops being authenticated, and the script is ten steps rather than twelve.
 Decisions 1, 4, 5 and 6 below are narrowed there; every step number in this
 record is the numbering it was written under. Decision 7 is narrowed by
-ADR-0032 to one plugin: `caveman` is no longer installed. ADR-0033 narrows it
-to none: the skills come through skillshare, and only the official marketplace
-is still declared. Everything else stands.
+ADR-0033 to no plugin: the skills come through skillshare, and only the
+official marketplace is still declared. Everything else stands.
 **Sources:** ADR-0009, ADR-0011, ADR-0013, ADR-0015,
 `https://claude.ai/install.sh`, `https://nodejs.org/dist/index.json`,
 `https://github.com/cli/cli/releases`, a bare-Linux simulation run on 2026-08-01,
@@ -122,9 +121,9 @@ rule, and the GitHub login is part of it.
    left to git.
 
 7. **The harness's plugins are installed with the harness.** `mattpocock-skills`
-   and `caveman` are added from their marketplaces and installed in the same
-   step that installs Claude Code, through `claude plugin`, which is an ordinary
-   command with an exit code rather than something typed at a session prompt.
+   is added from its marketplace and installed in the same step that installs
+   Claude Code, through `claude plugin`, which is an ordinary command with an
+   exit code rather than something typed at a session prompt.
    Every line is idempotent, so a second run passes through. Seeding the first
    `claude` session with a `/plugin install` prompt was considered and rejected:
    that first run is the login, the prompt would arrive before the person is
