@@ -87,8 +87,8 @@ describe("no commit to name", () => {
   });
 });
 
-/** A clone on `main` tracking `origin`, with `url` as origin's URL. */
-function tracking(url: string, config = ""): Record<string, string> {
+/** A clone on `main` tracking `origin`, with `url` as origin's URL, or as its `url` lines in order. */
+function tracking(url: string | readonly string[], config = ""): Record<string, string> {
   return {
     "/p/.git/HEAD": "ref: refs/heads/main\n",
     "/p/.git/refs/heads/main": `${SHA}\n`,
@@ -96,7 +96,7 @@ function tracking(url: string, config = ""): Record<string, string> {
       "[core]",
       "\tbare = false",
       `[remote "origin"]`,
-      `\turl = ${url}`,
+      ...[url].flat().map((line) => `\turl = ${line}`),
       "\tfetch = +refs/heads/*:refs/remotes/origin/*",
       `[branch "main"]`,
       "\tremote = origin",
@@ -198,6 +198,21 @@ describe("the upstream git pull fast-forwards from", () => {
     });
     expect(readUpstream("/p", read)).toEqual({ remote: "origin", owner: "o", repo: "r", branch: "Topic", head: SHA });
   });
+
+  test.each([
+    ["the first of two URLs, which git fetches from", tracking(["https://github.com/first/r", "https://github.com/second/r"])],
+    ["the first even where the second is not on GitHub", tracking(["https://github.com/first/r", "https://gitlab.com/o/r"])],
+    [
+      "the first even where a later section names the remote again",
+      tracking("https://github.com/first/r", `[remote "origin"]\n\turl = https://github.com/later/r`),
+    ],
+    [
+      "the first after an empty url, which clears the URLs before it",
+      tracking(["https://github.com/cleared/r", "", "https://github.com/first/r", "https://github.com/second/r"]),
+    ],
+  ])("a remote with several URLs names %s", (_, table: Record<string, string>) => {
+    expect(readUpstream("/p", files(table))).toMatchObject({ owner: "first", repo: "r" });
+  });
 });
 
 describe("no upstream on GitHub to ask about", () => {
@@ -210,6 +225,8 @@ describe("no upstream on GitHub to ask about", () => {
     ["a branch with no commit yet", { ...tracking("https://github.com/o/r.git"), "/p/.git/refs/heads/main": "" }],
     ["no config", { "/p/.git/HEAD": "ref: refs/heads/main\n", "/p/.git/refs/heads/main": `${SHA}\n` }],
     ["a remote not on GitHub", tracking("https://gitlab.com/o/r.git")],
+    ["a first URL not on GitHub, before one that is", tracking(["https://gitlab.com/o/r", "https://github.com/o/r"])],
+    ["an empty url after the last URL, which clears them all", tracking(["https://github.com/o/r", ""])],
     ["a GitHub Enterprise host", tracking("https://github.example.com/o/r.git")],
     ["a remote that is a local path", tracking("/srv/git/prep-cli.git")],
     ["a URL with more path than owner and repository", tracking("https://github.com/o/r/tree/main")],
