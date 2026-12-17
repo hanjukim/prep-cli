@@ -3,9 +3,10 @@ import type { CheckResult, Row, ToolSpec } from "./types.ts";
 /**
  * What the report reads off a chef run.
  *
- * Two answers: which entry is which, and whether a missing package manager has
- * made every install command untrustworthy. Both are selections over the
- * results, held apart from the wording that renders them.
+ * Two answers: which entry is which, and whether a package manager is missing,
+ * which makes every install command that runs through it untrustworthy. Both
+ * are selections over the results, held apart from the wording that renders
+ * them.
  */
 
 /** Pairs each result with the entry it came from, dropping anything unpaired. */
