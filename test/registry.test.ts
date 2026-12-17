@@ -105,15 +105,6 @@ describe("registry", () => {
     }
   });
 
-  test("a harness command is plain words, because it is run without a shell", () => {
-    for (const spec of all().filter((s) => s.tier === "harness")) {
-      for (const platform of PLATFORMS) {
-        const guidance = spec.platforms[platform]!.guidance;
-        if (guidance.kind === "command") expect(guidance.command).toMatch(/^[\w.@/-]+( [\w.@/-]+)*$/);
-      }
-    }
-  });
-
   test("the harnesses come out of the table itself, in table order", () => {
     // Two callers ask what a harness is — chef, to install one, and setup, to
     // hand a project over. Both read this, so neither can grow a list of its own.

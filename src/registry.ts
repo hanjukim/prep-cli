@@ -167,18 +167,17 @@ const STANDARD: readonly ToolSpec[] = [
 /**
  * The two supported harnesses.
  *
- * Both publish a brew cask, so macOS gets a command to paste. Linux keeps a
- * documentation pointer: the routes published there were an apt repository
- * wanting a signing key, or a download piped into a shell, and neither was
- * worth printing as advice.
+ * Each prints the install command its vendor's install page lists first for
+ * macOS and Linux, and the same line on both platforms. Those pages are the
+ * ones to check again if either route moves:
+ *   https://code.claude.com/docs/en/setup
+ *   https://developers.openai.com/codex/cli
  *
- * So the two platforms read differently, and the report is what makes that
- * visible — it prints whatever guidance an entry carries and runs none of it.
- *
- * Both install commands were read off the vendors' own install pages, which are
- * the pages to check again if either route moves:
- *   https://code.claude.com/docs/en/setup#install-claude-code
- *   https://github.com/openai/codex#installing-and-running-codex
+ * Only a person reads these lines: the gap reader drops every harness id, so the
+ * bootstrap script never takes one from the report (docs/adr/0013). That is why
+ * the Codex line is printed as published, though its installer asks a question
+ * on the terminal. The script holds the Claude Code line itself and runs it as a
+ * link in the chain, so a move on the vendor's side needs both edited.
  *
  * The handoff commands start the harness on the skill that writes the guidance
  * prep leaves alone. Each vendor mentions a skill its own way — a leading `/`
@@ -189,8 +188,8 @@ const STANDARD: readonly ToolSpec[] = [
  * The order here is the order the footer suggests them in.
  */
 const HARNESSES: readonly HarnessSpec[] = [
-  harness("claude-code", "claude", "Claude Code agent CLI", "https://code.claude.com/docs", "/"),
-  harness("codex", "codex", "Codex agent CLI", "https://github.com/openai/codex", "$"),
+  harness("claude-code", "claude", "Claude Code agent CLI", "curl -fsSL https://claude.ai/install.sh | bash", "/"),
+  harness("codex", "codex", "Codex agent CLI", "curl -fsSL https://chatgpt.com/codex/install.sh | sh", "$"),
 ];
 
 /** Every entry, in report order: the tools first, then the harnesses. */
@@ -200,8 +199,7 @@ const TOOLS: readonly ToolSpec[] = [...STANDARD, ...HARNESSES];
 const HANDOFF_SKILL = "setup-matt-pocock-skills";
 
 /**
- * One harness entry. Both vendors name the cask after the tool, so the id
- * doubles as the package name and neither entry needs one of its own.
+ * One harness entry. `install` is the vendor's command, given to both platforms.
  *
  * `mention` is the character the harness prefixes a skill name with.
  */
@@ -209,20 +207,17 @@ function harness(
   id: HarnessId,
   binary: string,
   summary: string,
-  url: string,
+  install: string,
   mention: string,
 ): HarnessSpec {
-  const darwin: PlatformSpec = { guidance: { kind: "command", command: `brew install --cask ${id}` } };
-  const linux: PlatformSpec = {
-    guidance: { kind: "manual", note: "Install it yourself — no package manager carries it", url },
-  };
+  const everywhere: PlatformSpec = { guidance: { kind: "command", command: install } };
 
   return {
     id,
     binary,
     summary,
     tier: "harness",
-    platforms: { darwin, linux },
+    platforms: { darwin: everywhere, linux: everywhere },
     handoffCommand: `${binary} '${mention}${HANDOFF_SKILL}'`,
   };
 }

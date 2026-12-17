@@ -373,10 +373,12 @@ _Avoid_: alias, binary override
 What prep says about a gap, at one of exactly two levels: a manual note, with a
 URL where there is one, or a verified command. There is no third level, because
 prep closes nothing on any path (→ **chef**) — it prints a command or it
-prints a note, and something else acts on it. A command runs unattended: every
-apt one carries `-y`, since apt asks before it pulls a dependency along and the
-bootstrap script runs these with no terminal to answer on. The person pasting
-the same line loses nothing by it. The word carries a second,
-unrelated sense in the code: a *guidance file* is the prose a harness reads
-before it does anything else, `AGENTS.md` or `CLAUDE.md`. The two never meet —
-one is a line about a machine, the other is a file in a project.
+prints a note, and something else acts on it. A gap's command runs unattended:
+every apt one carries `-y`, since apt asks before it pulls a dependency along and
+the bootstrap script runs these with no terminal to answer on. The person
+pasting the same line loses nothing by it. A harness command is the exception.
+The script never takes one from the report (docs/adr/0013), so it is printed for
+a person exactly as the vendor publishes it, and it may ask a question. The word
+carries a second, unrelated sense in the code: a *guidance file* is the prose a
+harness reads before it does anything else, `AGENTS.md` or `CLAUDE.md`. The two
+never meet — one is a line about a machine, the other is a file in a project.

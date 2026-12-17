@@ -258,10 +258,18 @@ describe("human report content", () => {
   });
 
   test("a gap list holding no command does not send anybody to one", () => {
-    // Everything installed but codex. On Linux its line carries a link, not a
-    // command — macOS has a cask for it, so only this platform makes the point.
-    const { codex, ...withoutCodex } = FULL_LINUX;
-    const output = render("linux", { ...APT, ...withoutCodex });
+    // Every gap in the registry carries a command, so one carrying a note alone
+    // is made up here. Rendering must still support it.
+    const specs: ToolSpec[] = [
+      {
+        id: "note-only",
+        binary: "note-only",
+        summary: "entry with a note and no command",
+        tier: "standard",
+        platforms: { linux: { guidance: { kind: "manual", note: "Install it yourself", url: "https://example.com" } } },
+      },
+    ];
+    const output = renderHuman({ platform: "linux", specs, results: checkAll(specs, "linux", fakeWhich({})) });
     expect(output).toContain("Gaps (1)");
     expect(output).toContain("Follow each line above yourself");
     expect(output).not.toContain("Run the commands above yourself");
