@@ -168,10 +168,11 @@ fail() {
 # Ubuntu 22.04, the oldest still supported.
 #
 # Debian 11 and Ubuntu 20.04 are past their support windows and their apt
-# carries no gh, so a run there installed half a chain with sudo and only then
-# said gh would not install (#52). Stopping before the first sudo says it while
-# nothing has been touched. eza is missing from apt on both floor releases too,
-# and there it is a gap that would not install, which the end of the run reports.
+# carries no gh, so a run there installed the whole chain with sudo and only
+# then reported gh as a gap that would not install (#52). Stopping before the
+# first sudo says it while nothing has been touched. eza is missing from apt on
+# both floor releases too, and there it is a gap that would not install, which
+# the end of the run reports.
 #
 # The floor is a version number, not an LTS label, so an Ubuntu interim release
 # goes on. It reads `ID` alone, so a derivative that names itself — Mint,
@@ -183,12 +184,13 @@ fail() {
 # of this one.
 #
 #   $1 the os-release file
-check_release() {
+require_release_floor() {
   local id version major release floor
 
   [ -r "$1" ] || return 0
   # shellcheck source=/dev/null
   id="$(. "$1" && printf '%s' "${ID:-}")"
+  # shellcheck source=/dev/null
   version="$(. "$1" && printf '%s' "${VERSION_ID:-}")"
   major="${version%%.*}"
 
@@ -734,7 +736,7 @@ else
   have apt-get ||
     fail "No apt-get, so this is not a Debian-family system. Install git, bun, Node, Claude Code and skillshare with your own package manager, then run: prep chef"
 
-  check_release /etc/os-release
+  require_release_floor /etc/os-release
 
   # unzip and curl are what the bun and Claude Code installers download through;
   # a minimal image carries neither. xz-utils is what tar needs to open the Node

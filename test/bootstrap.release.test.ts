@@ -7,9 +7,9 @@ import { join } from "node:path";
  * The oldest Debian and Ubuntu releases the bootstrap script will drive apt on.
  *
  * Debian 11 and Ubuntu 20.04 are past their support windows and their apt
- * carries no gh, so a run there used to install half a chain with sudo and end
- * with gh under "These would not install" (#52). The check stops such a run at
- * step 1, before the first sudo.
+ * carries no gh, so a run there used to install the whole chain with sudo and
+ * end with gh under "These would not install" (#52). The check stops such a run
+ * at step 1, before the first sudo.
  *
  * The function is lifted out of the script by name, with the stop it ends the
  * run through, because sourcing the script installs a machine the moment it is
@@ -40,15 +40,19 @@ function check(osRelease: string | null) {
       [
         "set -Eeuo pipefail",
         'STEP=""',
-        ...["step", "fail", "check_release"].map(shellFunction),
+        ...["step", "fail", "require_release_floor"].map(shellFunction),
         'step "1/7 package manager"',
-        `check_release "${path}"`,
+        `require_release_floor "${path}"`,
         "echo 'The run went on.'",
       ].join("\n"),
     ],
   });
 
-  return { code: result.exitCode, output: result.stdout.toString() + result.stderr.toString() };
+  return {
+    code: result.exitCode,
+    output: result.stdout.toString() + result.stderr.toString(),
+    stderr: result.stderr.toString(),
+  };
 }
 
 const DEBIAN_11 = [
@@ -69,10 +73,12 @@ const UBUNTU_20_04 = [
   'VERSION_ID="20.04"',
 ].join("\n");
 
-describe("check_release", () => {
+describe("require_release_floor", () => {
   test.each([
     ["Debian 11", DEBIAN_11],
     ["Ubuntu 20.04", UBUNTU_20_04],
+    // The edge of the Ubuntu floor, which compares the major version alone.
+    ["Ubuntu 21.10", 'ID=ubuntu\nID_LIKE=debian\nVERSION_ID="21.10"'],
   ])("stops %s before anything is installed, naming the release and the oldest it runs on", (name, osRelease) => {
     const run = check(osRelease);
 
@@ -94,11 +100,14 @@ describe("check_release", () => {
     ["Linux Mint 20", 'ID=linuxmint\nID_LIKE="ubuntu debian"\nVERSION_ID="20"\nUBUNTU_CODENAME=focal'],
     // testing and sid carry no VERSION_ID.
     ["Debian sid", 'PRETTY_NAME="Debian GNU/Linux trixie/sid"\nID=debian'],
-  ])("lets %s through", (_name, osRelease) => {
+  ])("lets %s through without a word", (_name, osRelease) => {
     const run = check(osRelease);
 
+    // A release with no number must not reach the integer comparison, which
+    // complains on stderr and still lets the run go on.
     expect(run.code).toBe(0);
     expect(run.output).toInclude("The run went on.");
+    expect(run.stderr).toBe("");
   });
 
   test("lets a machine with no os-release through", () => {
@@ -109,10 +118,13 @@ describe("check_release", () => {
   });
 
   test("runs on the Linux branch before the first sudo", () => {
-    const checked = SCRIPT.search(/^\s*check_release \/etc\/os-release$/m);
+    const aptChecked = SCRIPT.search(/^\s*have apt-get \|\|$/m);
+    const floorChecked = SCRIPT.search(/^\s*require_release_floor \/etc\/os-release$/m);
     const firstSudo = SCRIPT.search(/^\s*sudo apt-get update$/m);
 
-    expect(checked).toBeGreaterThan(SCRIPT.search(/^\s*have apt-get \|\|$/m));
-    expect(checked).toBeLessThan(firstSudo);
+    // search answers -1 for a line that is gone, which would pass the order below.
+    expect(Math.min(aptChecked, floorChecked, firstSudo)).toBeGreaterThanOrEqual(0);
+    expect(floorChecked).toBeGreaterThan(aptChecked);
+    expect(floorChecked).toBeLessThan(firstSudo);
   });
 });

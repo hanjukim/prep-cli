@@ -39,12 +39,12 @@ that could not be reached. On Linux apt is already the system, so it starts with
 Debian 12 and Ubuntu 22.04.** Older Debian and Ubuntu releases stop at step 1,
 before the first `sudo`, with a line naming the release and the floor. Debian 11
 and Ubuntu 20.04 are past their support windows and their apt carries no gh, so
-a run there used to install half a chain and end with a gap it could never close
-(#52). The floor is a version and not an LTS label, so an Ubuntu interim release
-goes on. Only `ID` is read, so a derivative — Mint, Pop!_OS — is not mapped onto
-its base and goes on as well. A floor release can still lack a package: apt
-carries eza only from Debian 13 and Ubuntu 24.04, and there eza is a gap that
-would not install, reported at the end like any other.
+a run there used to install the whole chain and end with a gap it could never
+close (#52). The floor is a version and not an LTS label, so an Ubuntu interim
+release goes on. Only `ID` is read, so a derivative — Mint, Pop!_OS — is not
+mapped onto its base and goes on as well. A floor release can still lack a
+package: apt carries eza only from Debian 13 and Ubuntu 24.04, and there eza is
+a gap that would not install, reported at the end like any other.
 
 The script carries no tool list of its own — **prep decides and the script
 executes.** The registry stays the single answer to what a machine should hold,
