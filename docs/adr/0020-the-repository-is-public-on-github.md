@@ -61,10 +61,6 @@ work happens there.**
   the failure in the first rationale point.
 - **A mirror, refilled from another repository by extract-and-commit.** Dropped
   for the same reason: a fix could land without reaching the one-liner.
-- **Publishing with the earlier history.** Dropped because commit metadata the
-  earlier forge wrote could be removed only by rewriting every commit, so the
-  repository starts from one `git archive` of the tree, a format with nowhere
-  for such metadata to hide.
 - **An organisation as the home.** It held the first GitHub copy, which was
   deleted rather than kept as a fork, by the third rationale point.
 
@@ -72,9 +68,6 @@ work happens there.**
 
 - **This cannot be undone.** A public repository can be cloned, forked and
   indexed, and making it private again takes none of that back.
-- **History starts at the first commit here.** What came before it, and the
-  issues that drove it, are not in this repository, and its tracker started
-  empty.
 - **npm is out of scope.** The chain installs prep from a clone, so publishing
   the repository publishes the tool. Whether the package is ever pushed to a
   registry is a separate question and this record does not open it.

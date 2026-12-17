@@ -124,9 +124,6 @@ earlier prep wrote are left where they are.
 - **`CONTRIBUTING.md`** — how to run the checks, how the two documents above are
   kept, and where a new decision goes.
 
-This repository starts from a single commit; the history before it is not here
-(`docs/adr/0020`).
-
 ## License
 
 MIT. See `LICENSE`.

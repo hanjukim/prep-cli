@@ -8,8 +8,6 @@ one-time `gh auth login`; every command below then carries its own credentials.
 Never read, echo, or pass a token by hand — if a command reports a missing
 scope, run the `gh auth refresh -s <scope>` it names.
 
-The tracker started empty when the repository was published (docs/adr/0020).
-
 **Language: English.** Issue titles, bodies, and comments are written in
 English, like everything else this repository publishes. Nobody writing in the
 tracker can name its readers (docs/adr/0016).
