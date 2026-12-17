@@ -5,7 +5,7 @@ import { type RunDeps, type RunResult, run as runCli } from "../src/cli.ts";
 import type { WhichFn } from "../src/types.ts";
 
 /**
- * The reading subcommand is `chef`, and it is the only one.
+ * The subcommand that reads the machine is `chef`.
  *
  * `doctor` was renamed outright rather than aliased, and `setup` was removed
  * when prep stopped working on a project. Both are refused like any other word,

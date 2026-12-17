@@ -10,7 +10,7 @@ beside it, and `CONTEXT-MAP.md` says which of the two a piece of work needs.
 ## Language
 
 **chef** (subcommand):
-`prep chef [--json]`. prep's one subcommand: it reads the machine and reports,
+`prep chef [--json]`. The subcommand that reads the machine: it reports,
 and changes nothing. The question it answers is **what is missing** — the
 machine's **gaps** and its **pass** items.
 
@@ -46,6 +46,25 @@ the pass. **The old name is gone from everything that runs and from the
 records.** The old spelling was removed rather than kept working, so
 `prep doctor` is refused like any other unknown word.
 _Avoid_: doctor, check, audit, lint
+
+**upgrade** (subcommand):
+`prep upgrade`. It finds prep's directory and prints the lines that update it,
+the two the bootstrap script's prep step runs, then names `prep chef` as the
+next action, because a newer prep may name gaps the old one did not. It runs
+neither line. Changing the machine is the bootstrap script's alone (→ **chef**),
+and a prep that pulled its own code would be the second executor that rule keeps
+out. A test holds the printed lines to the prep step's, so the two cannot drift.
+
+**The trust is the install's.** The lines fast-forward from the clone's own
+origin, and only when a person runs them: `--ff-only` refuses rewritten history
+rather than merging it. upgrade asks no remote whether prep is out of date,
+since asking is a network process, and reads no branch or working-tree state,
+since `--ff-only` refuses what it cannot do. prep's directory is the one that
+holds the real `src/`, found by resolving the symlinks `bun link` leaves; the
+script calls it `$PREP_DIR`. With no `.git` there, as a directory or a file,
+prep is not a clone: upgrade says so, points at the one-liner, and exits 2. It
+takes no `--json` and no operand.
+_Avoid_: self-update
 
 **harness**:
 An agent CLI the machine is built to work in. There are two, and the union

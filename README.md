@@ -58,10 +58,15 @@ prep chef
 
 ```
 prep chef [--json]
+prep upgrade
 ```
 
-`--json` prints the report as data instead of prose. chef takes no path: it
+`--json` prints chef's report as data instead of prose. chef takes no path: it
 reads the machine and nothing else.
+
+`prep upgrade` prints the two lines that update prep's own clone, the ones the
+bootstrap script runs for it, and runs neither. Paste them, then run `prep chef`:
+a newer prep may name gaps the old one did not.
 
 `chef` was called `doctor`, and the old spelling is not accepted — there is one
 name per thing here. The register is a kitchen's, which is what makes the report's
@@ -72,9 +77,9 @@ Exit codes keep an observation apart from a failure:
 
 | Code | Meaning |
 | --- | --- |
-| 0 | no gaps |
+| 0 | `chef` found no gaps, or `upgrade` printed its lines |
 | 1 | `chef` found gaps |
-| 2 | tool error |
+| 2 | tool error, or `upgrade` found no clone |
 
 A pass item — an account nobody has opened — never moves the exit code.
 
