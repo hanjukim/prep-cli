@@ -8,7 +8,8 @@ import { all, passItems } from "./registry.ts";
 import { renderHuman } from "./report/human.ts";
 import { renderJson } from "./report/json.ts";
 import { INDENT } from "./report/layout.ts";
-import type { CheckFn, PrepDir, PrepDirFn, WhichFn } from "./types.ts";
+import { spawnStep } from "./upgrade-runner.ts";
+import type { CheckFn, PrepDir, PrepDirFn, StepFn, WhichFn } from "./types.ts";
 
 export type RunDeps = {
   /** A platform string used instead of detection. Lets tests cover macOS and Linux without either machine. */
@@ -31,6 +32,8 @@ export type RunDeps = {
    * file system.
    */
   prepDir?: PrepDirFn;
+  /** How upgrade runs each of its commands. Tests replace it, so no test starts git or bun. */
+  step?: StepFn;
 };
 
 export type RunResult = { stdout: string; stderr: string; exitCode: number };
@@ -52,13 +55,14 @@ const USAGE = [
   "            It also asks a few fixed read-only questions — GitHub login, git identity, and a",
   "            login per installed agent CLI — and reports what only you can close.",
   "",
-  "  upgrade   Print the lines that update prep's own clone. prep runs none of them.",
+  "  upgrade   Update prep's own clone: git pull --ff-only, bun install --frozen-lockfile and",
+  "            bun link, run in it as the bootstrap script runs them.",
   "",
   "  --json    Print chef's report as is, instead of the human wording.",
   "",
-  "Exit codes: 0  chef found no gaps · upgrade printed its lines",
+  "Exit codes: 0  chef found no gaps · upgrade updated prep",
   "            1  chef found gaps",
-  "            2  tool error · upgrade found no clone",
+  "            2  tool error · upgrade found no clone, or one of its commands failed",
 ].join("\n");
 
 function usage(): RunResult {
@@ -98,7 +102,7 @@ export async function run(argv: readonly string[], deps: RunDeps = {}): Promise<
   if (command === "upgrade") {
     if (operands.length > 0) return fail(`upgrade takes no operand: ${operands.join(" ")}`);
     if (json) return fail("upgrade takes no --json.");
-    return upgrade((deps.prepDir ?? readPrepDir)());
+    return upgrade((deps.prepDir ?? readPrepDir)(), deps.step ?? spawnStep);
   }
 
   if (command !== "chef") return fail(`Unknown subcommand: ${command}`);
@@ -155,16 +159,27 @@ async function chef(deps: RunDeps, json: boolean): Promise<RunResult> {
 }
 
 /**
- * The lines the bootstrap script's prep step runs, for this prep's clone.
- * Changing the machine is the bootstrap script's alone, so they are printed and
- * a person runs them.
+ * What upgrade runs in prep's clone, in order: the bootstrap script's prep
+ * step, which a test holds it to. `--ff-only` refuses local changes and
+ * rewritten history rather than merging them.
  */
-function upgrade(prepDir: PrepDir): RunResult {
+const UPDATE_COMMANDS = [
+  ["git", "pull", "--ff-only"],
+  ["bun", "install", "--frozen-lockfile"],
+  ["bun", "link"],
+] as const;
+
+/**
+ * Updates prep's own clone. Each command writes to the terminal itself, so what
+ * returns here is only the line after them: the next action, or the command
+ * that stopped the run.
+ */
+async function upgrade(prepDir: PrepDir, step: StepFn): Promise<RunResult> {
   if (!prepDir.isClone) {
     return {
       stdout: "",
       stderr: [
-        `The prep at ${prepDir.path} is not a git clone, so no line can update it. Install prep with the one-liner:`,
+        `The prep at ${prepDir.path} is not a git clone, so upgrade cannot update it. Install prep with the one-liner:`,
         "",
         INDENT + "curl -fsSL https://raw.githubusercontent.com/hanjukim/prep-cli/main/scripts/bootstrap.sh | bash",
         "",
@@ -173,22 +188,21 @@ function upgrade(prepDir: PrepDir): RunResult {
     };
   }
 
-  const quoted = shellWord(prepDir.path);
+  for (const argv of UPDATE_COMMANDS) {
+    const code = await step(argv, prepDir.path);
+    if (code !== 0) {
+      const stderr = `\nupgrade stopped: ${argv.join(" ")} exited ${code} in ${prepDir.path}. Nothing after it ran.\n`;
+      return { stdout: "", stderr, exitCode: EXIT_ERROR };
+    }
+  }
+
   const stdout = [
-    "prep runs nothing. These lines update it:",
     "",
-    INDENT + `git -C ${quoted} pull --ff-only`,
-    INDENT + `(cd ${quoted} && bun install --frozen-lockfile && bun link)`,
-    "",
+    `prep at ${prepDir.path} is up to date with its origin.`,
     "Next: prep chef — a newer prep may name new gaps.",
     "",
   ].join("\n");
   return { stdout, stderr: "", exitCode: EXIT_OK };
-}
-
-/** One shell word: bare where nothing in it is special to a shell, single-quoted otherwise. */
-function shellWord(text: string): string {
-  return /^[\w@%+=:,./-]+$/.test(text) ? text : `'${text.replaceAll("'", "'\\''")}'`;
 }
 
 export async function main(argv: readonly string[] = Bun.argv.slice(2)): Promise<never> {

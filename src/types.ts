@@ -196,5 +196,12 @@ export type PrepDir = { path: string; isClone: boolean };
 /** How prep finds its own directory. Tests replace it with a fake. */
 export type PrepDirFn = () => PrepDir;
 
+/**
+ * How upgrade runs one command in prep's directory, with the terminal's own
+ * streams. Resolves to the exit code. Tests replace it, so no test starts git
+ * or bun.
+ */
+export type StepFn = (argv: readonly string[], cwd: string) => Promise<number>;
+
 /** One entry's wanted state paired with what the machine actually holds. */
 export type Row = { spec: ToolSpec; result: CheckResult };
