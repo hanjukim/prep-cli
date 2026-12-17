@@ -33,6 +33,9 @@ ready machine whose next action is `prep chef`. It asks for no project and makes
 no login: the GitHub login and the git name and email are what `prep chef`
 names for you to settle.
 
+It runs on macOS and on Debian-family Linux. On Debian before 12 or Ubuntu
+before 22.04 it stops before installing anything.
+
 The script also installs [skillshare](https://github.com/runkids/skillshare),
 which keeps your skills in one git repository and links them into Claude Code.
 Name that repository ahead of the run and the script sets skillshare up from it:
