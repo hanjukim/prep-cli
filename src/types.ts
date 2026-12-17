@@ -125,15 +125,6 @@ export type PassItemId =
   | "codex-login";
 
 /**
- * What answers a pass item.
- * - machine: a fixed read-only command, asked of the machine (docs/adr/0026).
- * - project: a path inside the project chef was given. Asked only when there
- *   is a project — `prep chef` with no argument never guesses one
- *   (docs/adr/0027).
- */
-export type PassScope = "machine" | "project";
-
-/**
  * How one pass item stands.
  * - ready: every check answered yes.
  * - missing: a check answered no. A legitimate state, not a failure — an
@@ -164,7 +155,7 @@ type PassSpecCommon = {
   guidance: Guidance;
 };
 
-/** A pass item the machine answers, through the fixed read-only checks. */
+/** A pass item the machine answers, through the fixed read-only checks (docs/adr/0026). */
 export type MachinePassSpec = PassSpecCommon & {
   scope: "machine";
   /** The fixed questions, all of which must answer yes for ready. */
@@ -177,7 +168,11 @@ export type MachinePassSpec = PassSpecCommon & {
   harness?: HarnessId;
 };
 
-/** A pass item the project answers, by whether one path inside it is there. */
+/**
+ * A pass item the project answers, by whether one path inside it is there.
+ * Asked only when chef was given a project: `prep chef` with no argument never
+ * guesses one (docs/adr/0027).
+ */
 export type ProjectPassSpec = PassSpecCommon & {
   scope: "project";
   /**
