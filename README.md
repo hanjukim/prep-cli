@@ -71,7 +71,7 @@ a newer prep may name gaps the old one did not.
 `chef` was called `doctor`, and the old spelling is not accepted — there is one
 name per thing here. The register is a kitchen's, which is what makes the report's
 own vocabulary read: prep is the work before service, and the **pass** is the
-shelf a finished plate waits on (`CONTEXT.md`).
+shelf a finished plate waits on (`GLOSSARY.md`).
 
 Exit codes keep an observation apart from a failure:
 
@@ -85,10 +85,10 @@ A pass item — an account nobody has opened — never moves the exit code.
 
 ## Where the reasoning lives
 
-- **`CONTEXT-MAP.md`** — which glossary to read. There are two programs here.
-- **`CONTEXT.md`** — the domain language. One entry per term prep is built out
-  of, with the argument attached. The bootstrap script's own terms are in
-  `scripts/CONTEXT.md`.
+- **`GLOSSARY.md`** — the domain language, prep's and the bootstrap script's.
+  One short definition per term.
+- **The comments beside the code** — why it is shaped as it is, where no record
+  is warranted.
 - **`docs/adr/`** — one record per decision, in the order they were made.
 - **`AGENTS.md`** — what an agent working in this repository reads first.
 - **`CONTRIBUTING.md`** — how to run the checks, how the two documents above are

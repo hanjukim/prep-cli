@@ -3,29 +3,23 @@
 ## Worktrees
 
 Several agents work here at once and a checkout has one HEAD, so commits land on
-whichever branch another session left there. Take a worktree before writing
-anything. `git worktree add` leaves the root's HEAD alone and `git checkout`
-does not, so never check out at the repository root.
+whichever branch another session left there. Before writing anything, take a
+new worktree for the task, and leave the repository root's HEAD where it is:
+never check out or switch branches there.
 
-```sh
-git worktree add .claude/worktrees/<name> -b <branch> main
-cd .claude/worktrees/<name> && bun install --frozen-lockfile
-```
-
-Run the first line from the repository root. The path is relative, so the same
-line typed inside a worktree puts one worktree inside another, and the inner one
-goes when the outer is removed.
+Use your harness's own worktree tool if it has one. If a sandbox stops you from
+creating a worktree, ask the user to create it, then work in the one they made.
 
 ## Records
 
 `docs/adr/` is for a decision that is hard to reverse, surprising without
 context, and the result of a real trade-off. Ordinary work — the wording of a
-message, a line added to an ending, a rename — is answered by the commit message
-and by the `CONTEXT.md` entry it changes. A record costs every later reader of
-`docs/adr/`, so it is written for them, and it states only what holds today:
-when a decision changes, the old record is deleted and git keeps it. Before
-writing, changing or deleting one, read **Where a decision goes** in
-`CONTRIBUTING.md`.
+message, a line added to an ending, a rename — is answered by the commit message,
+and by a comment beside the code where its reader needs the reason. A record
+costs every later reader of `docs/adr/`, so it is written for them, and it
+states only what holds today: when a decision changes, the old record is
+deleted and git keeps it. Before writing, changing or deleting one, read
+**Where a decision goes** in `CONTRIBUTING.md`.
 
 ## Language
 
@@ -47,6 +41,10 @@ Korean documents and issues written before this rule are records, not backlog.
 
 Issues live in this repo's GitHub repository, managed with the `gh` CLI (docs/adr/0020). See `docs/agents/issue-tracker.md`.
 
+### Triage labels
+
+The five default triage roles, each label named after its role. See `docs/agents/triage-labels.md`.
+
 ### Domain docs
 
-Two contexts: `CONTEXT-MAP.md` at the repo root names them and points at a glossary for each — `CONTEXT.md` for prep, `scripts/CONTEXT.md` for the bootstrap script. `docs/adr/` at the root holds the records for both. See `docs/agents/domain.md`.
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, for prep and the bootstrap script alike. See `docs/agents/domain.md`.

@@ -26,14 +26,14 @@ one line, and the script is the only thing that changes the machine.**
 
 1. **The script opens the chain.** It installs what has to stand before prep
    can run, then fetches prep and links it. The links and their order live in
-   `scripts/bootstrap.sh`, and `scripts/CONTEXT.md` names them.
+   `scripts/bootstrap.sh`, and `GLOSSARY.md` names them.
 2. **Past the chain, the script does not hold the tool list.**
    `prep chef --json` yields a gap and a command per item, and the script reads
    that with bun and runs it. **prep decides, the script executes.**
    `registry.ts` stays the single answer to "what should the machine be
    holding". The links the script carries itself are the ones a run cannot do
    without: Claude Code (ADR-0013), Node (ADR-0017), and skillshare
-   (`scripts/CONTEXT.md`).
+   (`scripts/bootstrap.sh`).
 3. **The script owns the order.** Open the chain, then read `prep chef --json`
    and close the gaps. It asks for no project and clones none: what a person
    works on is theirs to choose.
