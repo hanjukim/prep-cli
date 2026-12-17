@@ -1,9 +1,9 @@
 import type { CommandFn } from "./types.ts";
 
 /**
- * Runs one of the commands `prep upgrade` updates prep's clone with. Beside
- * `pass.ts`, this is the only module in prep that starts a process, and a test
- * holds it to that.
+ * Runs one of the commands `prep upgrade` updates prep's clone with
+ * (docs/adr/0033). Beside `pass.ts`, this is the only module in prep that
+ * starts a process, and a test holds it to that.
  *
  * The command's streams are the terminal's own, so git and bun speak for
  * themselves: what arrived, and why a command failed, is theirs to say. It

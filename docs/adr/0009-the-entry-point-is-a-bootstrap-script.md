@@ -1,4 +1,4 @@
-# ADR-0009: The entry point is a bootstrap script, and it is the only thing that changes the machine, apart from prep updating its own clone
+# ADR-0009: The entry point is a bootstrap script, and it is the only thing that changes the machine's tools
 
 **Date:** 2026-08-01
 
@@ -22,8 +22,7 @@ exists before it runs.
 ## Decision
 
 **The entry point is a bootstrap shell script outside prep. A person runs that
-one line, and the script is the only thing that changes the machine, with one
-exception: `prep upgrade` updates prep's own clone.**
+one line, and the script is the only thing that changes the machine's tools.**
 
 1. **The script opens the chain.** It installs what has to stand before prep
    can run, then fetches prep and links it. The links and their order live in
@@ -45,12 +44,6 @@ exception: `prep upgrade` updates prep's own clone.**
 5. **The script is not prep.** prep's execution rules govern what prep runs in a
    person's place, and they do not reach an install script the person runs
    themselves. The script running `sudo` does not trip over them either.
-6. **`prep upgrade` updates prep and nothing else.** It runs, in prep's own
-   clone, the three commands the script's prep step runs there —
-   `git pull --ff-only`, `bun install --frozen-lockfile`, `bun link` — and only
-   when a person types it. A test holds the two to the same commands. `chef`
-   never updates prep: it asks GitHub whether main has commits the clone lacks
-   and, if so, says to run `prep upgrade`.
 
 ## Rationale
 
@@ -66,19 +59,6 @@ exception: `prep upgrade` updates prep's own clone.**
 - **The script knowing prep's commands is not a cost.** It already knows brew,
   bun, and git. A few more lines do not change what it is. prep's boundary, by
   contrast, is hard to restore once it goes.
-- **prep's clone is prep's code, not the machine's tools.** Updating it changes
-  nothing the registry names, asks for no `sudo`, and is the same three commands
-  on macOS and Linux, so it carries none of the reasons a second executor was
-  dropped for. The alternative was to send a person back through the one-liner,
-  which walks five other links first and asks for `sudo` on Linux, or to print
-  the commands for them to paste, which leaves them knowing where the clone is.
-  The cost is a second module that starts processes. It is held to one fixed
-  list about prep itself, and a test fails the day a third file spawns.
-- **chef tells, and does not act.** chef runs unattended in the script and
-  unasked at a terminal. An update it made on its own would change prep under a
-  person who asked only for a report, and under `--json` it would change the
-  program the script is reading in the middle of the read. So the question is
-  asked only in the human report, and the person decides.
 
 ## Considered Options
 
@@ -86,22 +66,13 @@ exception: `prep upgrade` updates prep's own clone.**
   a person approved was tried. It was a second executor, it stopped short of the
   tools whose commands need `sudo`, and it offered installs on one platform and
   not the other. It was dropped for that.
-- **`prep upgrade` printing the update commands for a person to paste.** It kept
-  the script the one executor without exception, but it left the person doing
-  by hand what prep knew how to do, in a directory they had to be told about.
-  It was dropped for running them.
-- **chef updating prep itself, or caching its question in a file.** Either would
-  make chef a tool that writes. The question is asked fresh, held to two
-  seconds, and answered with nothing on any failure.
 
 ## Consequences
 
 - A beginner types one command, and is asked nothing on the way.
-- **prep starts processes in two places only**: the fixed read-only questions
-  its pass items ask, and `prep upgrade`'s three commands. Changing the
-  machine's tools collapses onto the script alone.
-- **Human-mode chef reaches the network** once per run, for the update notice,
-  and says nothing when it cannot. `--json` never does.
+- **prep starts no process to change the machine's tools.** Its pass items ask
+  fixed read-only questions, and its own clone is updated on request
+  (ADR-0033). Changing the machine's tools collapses onto the script alone.
 - Harness login stays a person's step. The first `claude` run authenticates
   through a browser, which the script cannot do for anybody. At least one
   manual step is left for a beginner, and the script names it.
