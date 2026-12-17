@@ -61,15 +61,13 @@ export function renderHuman(input: HumanReportInput): string {
 
   // Without the prerequisite, a command that runs through it is a lie. Keep the
   // gap list, take back those commands, and leave the ones that stand alone.
-  const suppressCommands = missing.length > 0;
+  const takenBack = ({ result }: Row): boolean =>
+    missing.length > 0 && result.guidance?.kind === "command" && !result.guidance.standalone;
+  const hidden = gaps.filter(takenBack);
 
   /** What a gap line says to do, or nothing where the advice has been taken back. */
-  const advice = ({ result }: Row): string => {
-    const guidance = result.guidance;
-    if (guidance === null) return "";
-    const takenBack = suppressCommands && guidance.kind === "command" && !guidance.standalone;
-    return takenBack ? "" : guidanceText(guidance);
-  };
+  const advice = (row: Row): string =>
+    row.result.guidance === null || takenBack(row) ? "" : guidanceText(row.result.guidance);
 
   const idWidth = widest([...prerequisites, ...rest].map((row) => row.spec.id));
   const summaryWidth = widest(gaps.map((row) => row.spec.summary));
@@ -81,7 +79,9 @@ export function renderHuman(input: HumanReportInput): string {
   const heading = project ? `prep chef · ${platform} · ${project.root}` : `prep chef · ${platform}`;
   const lines: string[] = [heading];
 
-  if (suppressCommands) {
+  // Said only where it is true: a missing package manager that took nothing
+  // back has nothing hidden to warn about.
+  if (hidden.length > 0) {
     lines.push("");
     for (const row of missing) {
       lines.push(`⚠ ${row.spec.id} is missing. Commands that need it are hidden below — install it first.`);
@@ -154,15 +154,20 @@ export function renderHuman(input: HumanReportInput): string {
 
   // Only send somebody to "the commands above" when a command is actually up
   // there. A gap list of nothing but manual guidance has none, and pointing at
-  // commands that are not on the screen reads as a bug.
-  const showsCommands =
-    !suppressCommands && gaps.some((row) => row.result.guidance?.kind === "command");
+  // commands that are not on the screen reads as a bug. Where commands were
+  // taken back the footer asks for the package manager instead.
+  const showsCommands = gaps.some((row) => row.result.guidance?.kind === "command");
+
+  // The package manager is asked for first only where something waits on it: a
+  // command it took back, or an empty gap list that would otherwise read as
+  // done. A gap list that stands alone is sent to its own commands.
+  const askedFirst = hidden.length > 0 || gaps.length === 0 ? missing : [];
 
   lines.push(
     "",
     footer({
       gapCount: gaps.length,
-      missingPrerequisiteIds: missing.map((row) => row.spec.id),
+      missingPrerequisiteIds: askedFirst.map((row) => row.spec.id),
       showsCommands,
     }),
   );

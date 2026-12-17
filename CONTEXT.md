@@ -288,7 +288,9 @@ machine's concern. A missing prerequisite is the gap that invalidates the
 others' advice where it runs through the package manager that is not there: the
 report keeps those gap lines and takes their commands back. A command that
 stands alone — a vendor's installer, `xcode-select --install` — stays on its
-line, because it works without the package manager. Any gap at all makes chef
+line, because it works without the package manager. Only where something was
+taken back does the report warn and ask for the package manager first; a gap
+list that stands alone is sent to its own commands. Any gap at all makes chef
 exit 1, which is an observation and not a failure — a tool error is 2. What
 separates a gap from a **pass** item is who may close it: the bootstrap script
 closes a gap by running its command, and a pass item is closed by the person or
