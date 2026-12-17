@@ -66,8 +66,13 @@ export function readHead(dir: string, read: ReadFn = readOrNull): string | null 
   return null;
 }
 
-/** The owner and repository in a GitHub remote URL: https, scp-style or ssh://. */
-const GITHUB_URL = /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/i;
+/**
+ * The owner and repository in a GitHub remote URL: https or ssh://, either with
+ * a user or token and a port, or scp-style. Only the owner and repository are
+ * captured, so a token in the URL goes no further than this pattern.
+ */
+const GITHUB_URL =
+  /^(?:(?:https|ssh):\/\/(?:[^@/]*@)?github\.com(?::\d+)?\/|git@github\.com:)([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/i;
 
 /**
  * The branch `git pull` fast-forwards the clone at `dir` from, read like its
