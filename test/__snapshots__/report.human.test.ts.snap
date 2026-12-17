@@ -36,7 +36,7 @@ No gaps.
 exports[`human report snapshots macOS · prerequisite missing 1`] = `
 "prep chef · darwin
 
-⚠ homebrew is missing. Install commands below are hidden — install this first.
+⚠ homebrew is missing. Commands that need it are hidden below — install it first.
 
 Prerequisites
   ✗ homebrew     Install it yourself with the official install script  https://brew.sh
@@ -49,7 +49,7 @@ Gaps (5)
   ✗ zoxide       directory jump
   ✗ gh           GitHub CLI
   ✗ eza          ls replacement
-  ✗ codex        Codex agent CLI
+  ✗ codex        Codex agent CLI   curl -fsSL https://chatgpt.com/codex/install.sh | sh
 
 5 gaps. Install homebrew first.
 "
@@ -91,7 +91,7 @@ No gaps.
 exports[`human report snapshots Linux · prerequisite missing 1`] = `
 "prep chef · linux
 
-⚠ apt is missing. Install commands below are hidden — install this first.
+⚠ apt is missing. Commands that need it are hidden below — install it first.
 
 Prerequisites
   ✗ apt          No apt means this is not Debian family. Check your distro's package manager yourself
@@ -104,7 +104,7 @@ Gaps (5)
   ✗ zoxide       directory jump
   ✗ gh           GitHub CLI
   ✗ eza          ls replacement
-  ✗ codex        Codex agent CLI
+  ✗ codex        Codex agent CLI   curl -fsSL https://chatgpt.com/codex/install.sh | sh
 
 5 gaps. Install apt first.
 "
