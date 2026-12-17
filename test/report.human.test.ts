@@ -243,6 +243,25 @@ describe("human report content", () => {
     }
   });
 
+  // A missing package manager takes back the commands that run through it, and
+  // only those. The harness installers and xcode-select stand alone.
+  test("a missing package manager hides only the commands that run through it", () => {
+    const darwin = render("darwin", {});
+    expect(darwin).toContain("⚠ homebrew is missing. Commands that need it are hidden below — install it first.");
+    expect(darwin).toMatch(/✗ claude-code .*curl -fsSL https:\/\/claude\.ai\/install\.sh \| bash/);
+    expect(darwin).toMatch(/✗ codex .*curl -fsSL https:\/\/chatgpt\.com\/codex\/install\.sh \| sh/);
+    expect(darwin).toMatch(/✗ make .*xcode-select --install/);
+    expect(darwin).not.toContain("brew install");
+    expect(darwin).toContain("Install homebrew first.");
+
+    const linux = render("linux", {});
+    expect(linux).toContain("⚠ apt is missing. Commands that need it are hidden below — install it first.");
+    expect(linux).toMatch(/✗ claude-code .*curl -fsSL https:\/\/claude\.ai\/install\.sh \| bash/);
+    expect(linux).toMatch(/✗ codex .*curl -fsSL https:\/\/chatgpt\.com\/codex\/install\.sh \| sh/);
+    expect(linux).not.toContain("sudo apt");
+    expect(linux).toContain("Install apt first.");
+  });
+
   test("every entry below the prerequisites appears in the report on both platforms", () => {
     const reported = all().filter((spec) => spec.tier !== "prerequisite");
     expect(reported.filter((spec) => spec.tier === "standard").length).toBe(10);
