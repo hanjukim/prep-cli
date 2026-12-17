@@ -24,7 +24,7 @@ function prepAt(path: string, options: { isClone?: boolean; exits?: Record<strin
       ran.push({ command, cwd });
       return options.exits?.[command] ?? 0;
     },
-    latest: async () => {
+    compare: async () => {
       asked += 1;
       return { status: "behind", behindBy: 3 };
     },

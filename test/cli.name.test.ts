@@ -2,10 +2,10 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
 import { type RunDeps, type RunResult, run as runCli } from "../src/cli.ts";
-import type { LatestFn, WhichFn } from "../src/types.ts";
+import type { CompareFn, WhichFn } from "../src/types.ts";
 
 /** prep's clone is main's own commit. */
-const CURRENT: LatestFn = async () => ({ status: "identical", behindBy: 0 });
+const CURRENT: CompareFn = async () => ({ status: "identical" });
 
 /**
  * The subcommand that reads the machine is `chef`.
@@ -21,7 +21,7 @@ const CURRENT: LatestFn = async () => ({ status: "identical", behindBy: 0 });
 const FOUND: WhichFn = (binary) => `/usr/bin/${binary}`;
 
 function run(argv: readonly string[], deps: RunDeps = {}): Promise<RunResult> {
-  return runCli(argv, { which: FOUND, check: () => true, latest: CURRENT, ...deps });
+  return runCli(argv, { which: FOUND, check: () => true, compare: CURRENT, ...deps });
 }
 
 /** A machine with nothing on it, so a run is decided by its arguments rather than its tools. */

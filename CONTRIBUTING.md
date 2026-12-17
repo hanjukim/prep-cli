@@ -39,7 +39,7 @@ One suite is the exception on purpose: the pass checks' own tests in
 real `gh`, `claude` or `codex` — because a fake cannot vouch for a module that
 spawns. The other two boundaries have no suite of their own:
 `src/upgrade-runner.ts`, the second module allowed to spawn, would update a
-real clone, and `src/latest.ts` would ask the real GitHub. Both are run by hand
+real clone, and `src/compare.ts` would ask the real GitHub. Both are run by hand
 against the real thing when they change, and the pull request says what was
 run.
 

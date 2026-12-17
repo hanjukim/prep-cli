@@ -2,16 +2,16 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
 import { type RunDeps, type RunResult, run as runCli } from "../src/cli.ts";
-import type { LatestFn, WhichFn } from "../src/types.ts";
+import type { CompareFn, WhichFn } from "../src/types.ts";
 
 /** prep's clone is main's own commit. */
-const CURRENT: LatestFn = async () => ({ status: "identical", behindBy: 0 });
+const CURRENT: CompareFn = async () => ({ status: "identical" });
 
 function run(argv: readonly string[], deps: RunDeps = {}): Promise<RunResult> {
   // The check fake answers yes to everything, so chef's pass half is a
   // constant here and no test starts a real process. The clone is main's own
   // commit, so no update notice is asked of GitHub or added to stderr.
-  return runCli(argv, { which: () => null, check: () => true, latest: CURRENT, ...deps });
+  return runCli(argv, { which: () => null, check: () => true, compare: CURRENT, ...deps });
 }
 
 function fakeWhich(found: Record<string, string>): WhichFn {

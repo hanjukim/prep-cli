@@ -1,5 +1,5 @@
 import { readHead, readPrepDir } from "./prep-dir.ts";
-import type { Latest, LatestFn } from "./types.ts";
+import type { CompareFn, MainComparison } from "./types.ts";
 
 /**
  * Asks GitHub how prep's clone stands against main. The one network request
@@ -15,24 +15,25 @@ import type { Latest, LatestFn } from "./types.ts";
 /** The repository the bootstrap script clones prep from. */
 const COMPARE_URL = "https://api.github.com/repos/hanjukim/prep-cli/compare/main...";
 
-const LATEST_TIMEOUT_MS = 2000;
+const COMPARE_TIMEOUT_MS = 2000;
 
-const STATUSES: readonly Latest["status"][] = ["identical", "ahead", "behind", "diverged"];
+const NOT_BEHIND: readonly Exclude<MainComparison["status"], "behind">[] = ["identical", "ahead", "diverged"];
 
-export const askLatest: LatestFn = async () => {
+export const compareWithMain: CompareFn = async () => {
   const head = readHead(readPrepDir().path);
   if (head === null) throw new Error("prep's clone names no commit");
 
   const response = await fetch(COMPARE_URL + head, {
     headers: { accept: "application/vnd.github+json" },
-    signal: AbortSignal.timeout(LATEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(COMPARE_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
 
   const body = (await response.json()) as { status?: unknown; behind_by?: unknown };
-  const status = STATUSES.find((known) => known === body.status);
-  if (status === undefined || typeof body.behind_by !== "number") {
-    throw new Error("GitHub's compare answer has no status or behind_by");
+  if (body.status === "behind" && typeof body.behind_by === "number") {
+    return { status: "behind", behindBy: body.behind_by };
   }
-  return { status, behindBy: body.behind_by };
+  const status = NOT_BEHIND.find((known) => known === body.status);
+  if (status === undefined) throw new Error("GitHub's compare answer has no known status, or behind without behind_by");
+  return { status };
 };

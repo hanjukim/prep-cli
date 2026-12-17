@@ -206,15 +206,18 @@ export type CommandFn = (argv: readonly string[], cwd: string) => Promise<number
 /**
  * How prep's clone stands against main on GitHub. `behind` means main has
  * commits the clone lacks, `behindBy` of them; `ahead` and `diverged` mean the
- * clone holds commits main does not.
+ * clone holds commits main does not. Only `behind` carries a count, because
+ * only there does the count mean anything to chef.
  */
-export type Latest = { status: "identical" | "ahead" | "behind" | "diverged"; behindBy: number };
+export type MainComparison =
+  | { status: "behind"; behindBy: number }
+  | { status: "identical" | "ahead" | "diverged" };
 
 /**
- * How chef asks whether a newer prep is on main. It rejects whenever no answer
- * came. Tests replace it, so no test reaches GitHub.
+ * How chef asks GitHub how prep's clone stands against main. It rejects
+ * whenever no answer came. Tests replace it, so no test reaches GitHub.
  */
-export type LatestFn = () => Promise<Latest>;
+export type CompareFn = () => Promise<MainComparison>;
 
 /** One entry's wanted state paired with what the machine actually holds. */
 export type Row = { spec: ToolSpec; result: CheckResult };

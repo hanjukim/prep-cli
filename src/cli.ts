@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-import { askLatest } from "./latest.ts";
+import { compareWithMain } from "./compare.ts";
 import { runPass, spawnCheck, withProgress } from "./pass.ts";
 import { UnsupportedPlatformError, detectPlatform } from "./platform.ts";
 import { readPrepDir } from "./prep-dir.ts";
@@ -10,7 +10,7 @@ import { renderHuman } from "./report/human.ts";
 import { renderJson } from "./report/json.ts";
 import { INDENT } from "./report/layout.ts";
 import { spawnCommand } from "./upgrade-runner.ts";
-import type { CheckFn, LatestFn, PrepDir, PrepDirFn, CommandFn, WhichFn } from "./types.ts";
+import type { CheckFn, CommandFn, CompareFn, PrepDir, PrepDirFn, WhichFn } from "./types.ts";
 
 export type RunDeps = {
   /** A platform string used instead of detection. Lets tests cover macOS and Linux without either machine. */
@@ -39,7 +39,7 @@ export type RunDeps = {
    * How human-mode chef asks GitHub whether main has commits prep's clone
    * lacks. Tests replace it, so no test reaches the network.
    */
-  latest?: LatestFn;
+  compare?: CompareFn;
 };
 
 export type RunResult = { stdout: string; stderr: string; exitCode: number };
@@ -137,7 +137,7 @@ async function chef(deps: RunDeps, json: boolean): Promise<RunResult> {
   // Asked first, so its wait overlaps the pass checks' instead of adding to
   // them. Never under --json: the bootstrap script reads that, and its timing
   // and its stderr stay the report's own.
-  const behind = json ? null : commitsBehind(deps.latest ?? askLatest);
+  const behind = json ? null : commitsBehind(deps.compare ?? compareWithMain);
 
   const specs = all();
   const which = deps.which ?? bunWhich;
@@ -176,9 +176,9 @@ async function chef(deps: RunDeps, json: boolean): Promise<RunResult> {
  * How many commits main has that prep's clone lacks, or null where there is
  * nothing to tell: the clone is current, ahead or diverged, or no answer came.
  */
-async function commitsBehind(latest: LatestFn): Promise<number | null> {
+async function commitsBehind(compare: CompareFn): Promise<number | null> {
   try {
-    const answer = await latest();
+    const answer = await compare();
     return answer.status === "behind" ? answer.behindBy : null;
   } catch {
     return null;
