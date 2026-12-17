@@ -94,3 +94,8 @@ commits the clone lacks, and if so ends with one line saying to run
   pulls its upstream, but chef never says when it is ahead. A detached HEAD or
   a branch with no upstream gets none either, and there `git pull` has nothing
   to fast-forward from.
+- **The question reads only the clone's own config file.** It does not apply
+  `url.<base>.insteadOf`, `include` or `includeIf`, `config.worktree`, or
+  several `branch.<name>.merge` values, because those need git's whole
+  configuration, the global files included. A clone configured that way can
+  get a notice about a different branch than `git pull` uses, or none.
