@@ -5,12 +5,12 @@ import type { CheckFn, PassResult, PassSpec, PassStatus } from "./types.ts";
  * who has to act on each answer — always the person, never a script.
  *
  * With `upgrade-runner.ts`, this is one of two modules in prep that start a
- * process, and a test holds prep to those two. It asks rather than reads because the owning tool is the only honest
- * oracle: answering from files would reimplement git's configuration rules, or
- * gh's and each harness's credential storage, and drift the day they move —
- * and the token files that would come close are secrets prep has no business
- * opening. The exit code is the interface those tools maintain, and it is the
- * whole answer.
+ * process, and a test holds prep to those two. It asks rather than reads
+ * because the owning tool is the only honest oracle: answering from files
+ * would reimplement git's configuration rules, or gh's and each harness's
+ * credential storage, and drift the day they move — and the token files that
+ * would come close are secrets prep has no business opening. The exit code is
+ * the interface those tools maintain, and it is the whole answer.
  *
  * The registry's table of fixed argv is the whole surface: no entry, no
  * process. Every spawn runs without a shell and has its output discarded at the
