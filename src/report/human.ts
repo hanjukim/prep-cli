@@ -50,7 +50,8 @@ export function renderHuman(input: HumanReportInput): string {
   );
   // Everything that is not a prerequisite reports the same way, whatever its
   // tier: found or not, and what to do about it. Only the prerequisites are
-  // set apart, because a missing one invalidates every command below it.
+  // set apart, because a missing one invalidates every command that runs
+  // through it.
   const rest = rows.filter((row) => row.spec.tier !== "prerequisite");
 
   const missing = missingPrerequisites(rows);
@@ -58,14 +59,16 @@ export function renderHuman(input: HumanReportInput): string {
   const gaps = rest.filter((row) => row.result.status === "missing");
   const unsupported = rest.filter((row) => row.result.status === "unsupported");
 
-  // Without the prerequisite, every other install command is a lie. Keep the gap list, take back the commands.
+  // Without the prerequisite, a command that runs through it is a lie. Keep the
+  // gap list, take back those commands, and leave the ones that stand alone.
   const suppressCommands = missing.length > 0;
 
   /** What a gap line says to do, or nothing where the advice has been taken back. */
   const advice = ({ result }: Row): string => {
     const guidance = result.guidance;
     if (guidance === null) return "";
-    return suppressCommands && guidance.kind === "command" ? "" : guidanceText(guidance);
+    const takenBack = suppressCommands && guidance.kind === "command" && !guidance.standalone;
+    return takenBack ? "" : guidanceText(guidance);
   };
 
   const idWidth = widest([...prerequisites, ...rest].map((row) => row.spec.id));
@@ -81,7 +84,7 @@ export function renderHuman(input: HumanReportInput): string {
   if (suppressCommands) {
     lines.push("");
     for (const row of missing) {
-      lines.push(`⚠ ${row.spec.id} is missing. Install commands below are hidden — install this first.`);
+      lines.push(`⚠ ${row.spec.id} is missing. Commands that need it are hidden below — install it first.`);
     }
   }
 

@@ -16,7 +16,16 @@ export type Platform = "darwin" | "linux";
  */
 export type Guidance =
   | { kind: "manual"; note: string; url?: string }
-  | { kind: "command"; command: string };
+  | {
+      kind: "command";
+      command: string;
+      /**
+       * Set on a command that does not run through the platform's package
+       * manager, so a missing prerequisite leaves it on screen. Unset means it
+       * does, which is every brew and apt line. Kept out of `--json`.
+       */
+      standalone?: true;
+    };
 
 export type PlatformSpec = {
   /**

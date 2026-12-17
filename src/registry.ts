@@ -158,7 +158,7 @@ const STANDARD: readonly ToolSpec[] = [
     platforms: {
       // brew's make installs as gmake, so it never fills the name make. What fills
       // make on macOS is the Xcode command line tools.
-      darwin: { guidance: { kind: "command", command: "xcode-select --install" } },
+      darwin: { guidance: { kind: "command", command: "xcode-select --install", standalone: true } },
       linux: { guidance: { kind: "command", command: "sudo apt install -y make" } },
     },
   },
@@ -210,7 +210,7 @@ function harness(
   install: string,
   mention: string,
 ): HarnessSpec {
-  const everywhere: PlatformSpec = { guidance: { kind: "command", command: install } };
+  const everywhere: PlatformSpec = { guidance: { kind: "command", command: install, standalone: true } };
 
   return {
     id,

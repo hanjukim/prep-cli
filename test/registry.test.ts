@@ -91,7 +91,7 @@ describe("registry", () => {
     };
     for (const spec of harnesses()) {
       for (const platform of PLATFORMS) {
-        expect(spec.platforms[platform]!.guidance).toEqual({ kind: "command", command: expected[spec.id] });
+        expect(spec.platforms[platform]!.guidance).toMatchObject({ kind: "command", command: expected[spec.id] });
       }
     }
   });
