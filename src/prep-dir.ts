@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
-import type { PrepDirFn } from "./types.ts";
+import type { PrepDirFn, Upstream } from "./types.ts";
 
 /**
  * Reads where this prep runs from: the directory that holds the real `src/`,
@@ -28,19 +28,26 @@ const readOrNull: ReadFn = (path) => {
 const COMMIT = /^[0-9a-f]{40}([0-9a-f]{24})?$/;
 
 /**
+ * Where git keeps the clone at `dir`: its own directory, which holds HEAD, and
+ * the common one, which holds the branches and the config. In a worktree `.git`
+ * is a file naming the worktree's own git directory, and its `commondir` names
+ * the common one.
+ */
+function gitDirs(dir: string, read: ReadFn): { gitDir: string; commonDir: string } {
+  const pointer = read(join(dir, ".git"))?.match(/^gitdir: (.+)$/m)?.[1];
+  const gitDir = pointer ? resolve(dir, pointer.trim()) : join(dir, ".git");
+  const common = read(join(gitDir, "commondir"))?.trim();
+  return { gitDir, commonDir: common ? resolve(gitDir, common) : gitDir };
+}
+
+/**
  * The commit the clone at `dir` has checked out, read from git's own files
  * rather than by asking git, so chef starts no process for it. null where no
  * commit can be named: no HEAD, a branch with no commit yet, or files this
  * reader does not understand.
- *
- * In a worktree `.git` is a file naming the worktree's own git directory, which
- * holds HEAD, and its `commondir` names the directory the branches live in.
  */
 export function readHead(dir: string, read: ReadFn = readOrNull): string | null {
-  const pointer = read(join(dir, ".git"))?.match(/^gitdir: (.+)$/m)?.[1];
-  const gitDir = pointer ? resolve(dir, pointer.trim()) : join(dir, ".git");
-  const common = read(join(gitDir, "commondir"))?.trim();
-  const commonDir = common ? resolve(gitDir, common) : gitDir;
+  const { gitDir, commonDir } = gitDirs(dir, read);
 
   const head = read(join(gitDir, "HEAD"))?.trim();
   if (head === undefined) return null;
@@ -57,4 +64,63 @@ export function readHead(dir: string, read: ReadFn = readOrNull): string | null 
     if (name === ref && sha !== undefined && COMMIT.test(sha)) return sha;
   }
   return null;
+}
+
+/** The owner and repository in a GitHub remote URL: https, scp-style or ssh://. */
+const GITHUB_URL = /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/i;
+
+/**
+ * The branch `git pull` fast-forwards the clone at `dir` from, read like its
+ * HEAD from git's own files: the current branch's `branch.<name>.remote` and
+ * `branch.<name>.merge` in the config, and that remote's URL. null where there
+ * is no such branch on GitHub to ask about: a detached HEAD, a branch with no
+ * upstream or no commit, a remote whose URL names no GitHub repository, or
+ * files this reader does not understand.
+ */
+export function readUpstream(dir: string, read: ReadFn = readOrNull): Upstream | null {
+  const { gitDir, commonDir } = gitDirs(dir, read);
+  const name = read(join(gitDir, "HEAD"))?.trim().match(/^ref: refs\/heads\/(.+)$/)?.[1];
+  const configText = read(join(commonDir, "config"));
+  if (name === undefined || configText === null) return null;
+
+  const config = readConfig(configText);
+  const remote = config("branch", name, "remote");
+  const branch = config("branch", name, "merge")?.match(/^refs\/heads\/(.+)$/)?.[1];
+  if (remote === undefined || branch === undefined) return null;
+
+  const repository = config("remote", remote, "url")?.match(GITHUB_URL);
+  const head = readHead(dir, read);
+  if (!repository?.[1] || !repository[2] || head === null) return null;
+  return { remote, owner: repository[1], repo: repository[2], branch, head };
+}
+
+const SECTION = /^\[([\w.-]+)(?:\s+"((?:[^"\\]|\\.)*)")?\s*\]/;
+const ENTRY = /^([a-z][\w-]*)\s*=(.*)$/i;
+
+/**
+ * The values a git config file sets, looked up by section, subsection and key,
+ * the last one winning as with `git config --get`. Section and key names ignore
+ * case and a quoted subsection name keeps it, as in git. A value is the rest of
+ * its line, trimmed. Quotes, escapes and comments in a value and includes are
+ * not read: a value written with them is taken as it stands, so at worst it
+ * names a remote, branch or repository that matches nothing, and chef says
+ * nothing.
+ */
+function readConfig(text: string): (section: string, subsection: string, key: string) => string | undefined {
+  const at = (section: string, subsection: string, key: string) =>
+    JSON.stringify([section.toLowerCase(), subsection, key.toLowerCase()]);
+  const values = new Map<string, string>();
+  let section = "";
+  let subsection = "";
+  for (const line of text.split("\n")) {
+    const header = line.trim().match(SECTION);
+    if (header) {
+      section = header[1] ?? "";
+      subsection = (header[2] ?? "").replace(/\\(.)/g, "$1");
+      continue;
+    }
+    const entry = line.trim().match(ENTRY);
+    if (entry?.[1] !== undefined) values.set(at(section, subsection, entry[1]), (entry[2] ?? "").trim());
+  }
+  return (section, subsection, key) => values.get(at(section, subsection, key));
 }

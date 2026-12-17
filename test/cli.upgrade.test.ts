@@ -26,7 +26,7 @@ function prepAt(path: string, options: { isClone?: boolean; exits?: Record<strin
     },
     compare: async () => {
       asked += 1;
-      return { status: "behind", behindBy: 3 };
+      return { status: "behind", behindBy: 3, upstream: "origin/main" };
     },
   };
   return { deps, ran, asked: () => asked };

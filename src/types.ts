@@ -204,20 +204,29 @@ export type PrepDirFn = () => PrepDir;
 export type CommandFn = (argv: readonly [string, ...string[]], cwd: string) => Promise<number>;
 
 /**
- * How prep's clone stands against main on GitHub. `behind` means main has
- * commits the clone lacks, `behindBy` of them; `ahead` and `diverged` mean the
- * clone holds commits main does not. Only `behind` carries a count, because
- * only there does the count mean anything to chef.
+ * The branch `git pull` fast-forwards prep's clone from, where it is on GitHub:
+ * the current branch's upstream `branch` on its configured `remote`, the GitHub
+ * repository that remote's URL names, and the commit the clone has checked out.
  */
-export type MainComparison =
-  | { status: "behind"; behindBy: number }
+export type Upstream = { remote: string; owner: string; repo: string; branch: string; head: string };
+
+/**
+ * How prep's clone stands against its upstream on GitHub. `behind` means the
+ * upstream has commits the clone lacks, `behindBy` of them, and names the
+ * upstream as git does, `<remote>/<branch>`; `ahead` and `diverged` mean the
+ * clone holds commits the upstream does not. Only `behind` carries a count and
+ * a name, because only there does chef say anything.
+ */
+export type UpstreamComparison =
+  | { status: "behind"; behindBy: number; upstream: string }
   | { status: "identical" | "ahead" | "diverged" };
 
 /**
- * How chef asks GitHub how prep's clone stands against main. It rejects
- * whenever no answer came. Tests replace it, so no test reaches GitHub.
+ * How chef asks GitHub how prep's clone stands against its upstream. It rejects
+ * whenever no answer came, the clone having no upstream on GitHub included.
+ * Tests replace it, so no test reaches GitHub.
  */
-export type CompareFn = () => Promise<MainComparison>;
+export type CompareFn = () => Promise<UpstreamComparison>;
 
 /** One entry's wanted state paired with what the machine actually holds. */
 export type Row = { spec: ToolSpec; result: CheckResult };
