@@ -298,7 +298,7 @@ describe("argument parsing", () => {
     expect(result.stderr).toContain("Unknown flag: --dry-run");
   });
 
-  test("--help names chef alone", async () => {
+  test("--help names no path", async () => {
     const usage = (await run(["--help"])).stdout;
     expect(usage).toContain("prep chef");
     expect(usage).not.toContain("[path]");
