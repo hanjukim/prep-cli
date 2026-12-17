@@ -49,42 +49,41 @@ Two documents carry the design, and neither is a changelog.
   — prep's at the root and the bootstrap script's in `scripts/` — and
   `CONTEXT-MAP.md` says which one a term belongs in. A term that the script uses
   and prep does not goes in the script's.
-- **`docs/adr/`** holds one record per decision, numbered in the order the
-  decisions were made. A record is not edited into agreement with a later one.
-  When a decision is narrowed or replaced, the new record makes the argument and
-  the old record's **Status** line says what happened to it, so a reader who
-  lands on the old page is never told the opposite of what holds today.
+- **`docs/adr/`** holds one record per decision: why it was made, since the
+  code already says what it is. Every page states what holds today and nothing
+  else. A record carries no change history and no Status line: a record in the
+  folder is in force, and one that is not is deleted. git keeps what it said.
 
-Add a record when a choice would otherwise have to be re-argued from scratch by
-whoever meets it next. Ordinary work does not need one.
+**A record has to clear a bar.** All three must hold:
 
-**A record whose subject has left is deleted.** When the tool or concept a
-record exists to decide about is gone from the repository and from the machine
-the bootstrap script builds, the record goes, and so does the record that
-removed it. With it, in the same commit:
+1. **Hard to reverse.** Changing your mind later costs something real.
+2. **Surprising without context.** A reader looking at the code would wonder
+   why it was done this way.
+3. **The result of a real trade-off.** There were alternatives, and one was
+   picked for reasons.
 
-- A decision in it that still holds and is about something else moves first, to
-  the record that governs that thing.
-- Every record that cites it loses the citation. A Status line that pointed at
-  it says in its own words what it still needs, and a Sources line drops it.
-- A record that stays drops what it says about the subject, and changes
-  nothing else, so no page in `docs/adr/` names it.
-- Its number is not reused, so a citation in git history still names one
-  record.
+A decision that misses any of them gets no record. The commit message and the
+`CONTEXT.md` entry it changes answer it, and a record already in the folder
+that misses one is deleted.
 
-A record is kept so that whoever meets its decision next does not argue it
-again. Nobody meets a decision about something that is no longer here, and
-every record left in `docs/adr/` is read by everyone who reads that folder. The
-text stays in git history: whoever proposes bringing the thing back finds the
-removal with `git log -- docs/adr/`. Everything short of that — a decision
-narrowed, replaced or reversed about something still here — keeps its record
-and gets a Status line.
+**When a decision changes, the old record goes.** A new record states the new
+decision and lists the old approach under **Considered Options** — "we did
+this, and dropped it, because…" — and the old record is deleted in the same
+commit. When only part of a record has changed, the record is edited to state
+what still holds, and the part that went is told in the new record's
+Considered Options. Either way, no page is left saying what no longer holds,
+and nothing in the folder narrates how it got there: `git log -- docs/adr/` does.
+
+**A number is not reused.** The next record takes one past the highest number
+ever used, so a citation in git history names one record.
 
 **A change that removes a concept owes a search.** When a diff deletes a module,
-a type or a term, search what is left — source comments, `scripts/`, both
-`CONTEXT.md` files — for the deleted names and for the words that described
-them, and put what the search found in the review. A comment that still
-describes the removed thing compiles and passes, so no check will find it.
+a type, a term or a record, search what is left — source comments, `scripts/`,
+both `CONTEXT.md` files, the other records — for the deleted names and for the
+words that described them, and put what the search found in the review. A
+citation of a deleted record moves to the record that holds the decision now,
+or goes. A comment that still describes the removed thing compiles and passes,
+so no check will find it.
 
 ## Language
 

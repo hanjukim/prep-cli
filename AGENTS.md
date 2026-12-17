@@ -18,13 +18,14 @@ goes when the outer is removed.
 
 ## Records
 
-`docs/adr/` is for a decision that would otherwise be re-argued from scratch by
-whoever meets it next. Ordinary work — the wording of a message, a line added to
-an ending, a rename — is answered by the commit message and by the `CONTEXT.md`
-entry it changes. A record costs every later reader of `docs/adr/`, so it is
-written for them. Before narrowing, replacing or deleting one, read **Where a
-decision goes** in `CONTRIBUTING.md`: the old record's Status line changes with
-it, and a record is deleted only when its subject has left.
+`docs/adr/` is for a decision that is hard to reverse, surprising without
+context, and the result of a real trade-off. Ordinary work — the wording of a
+message, a line added to an ending, a rename — is answered by the commit message
+and by the `CONTEXT.md` entry it changes. A record costs every later reader of
+`docs/adr/`, so it is written for them, and it states only what holds today:
+when a decision changes, the old record is deleted and git keeps it. Before
+writing, changing or deleting one, read **Where a decision goes** in
+`CONTRIBUTING.md`.
 
 ## Language
 
