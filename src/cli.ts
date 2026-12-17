@@ -225,7 +225,7 @@ async function upgrade(prepDir: PrepDir, step: StepFn): Promise<RunResult> {
 
   const stdout = [
     "",
-    `prep at ${prepDir.path} is up to date with its origin.`,
+    `prep at ${prepDir.path} is updated.`,
     "Next: prep chef — a newer prep may name new gaps.",
     "",
   ].join("\n");
