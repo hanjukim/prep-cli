@@ -2,8 +2,8 @@ import { readHead, readPrepDir } from "./prep-dir.ts";
 import type { Latest, LatestFn } from "./types.ts";
 
 /**
- * Asks GitHub how prep's clone stands against main. The one place prep reaches
- * the network, and only human-mode chef asks it.
+ * Asks GitHub how prep's clone stands against main. The one network request
+ * prep sends itself, and only human-mode chef sends it.
  *
  * The compare is main...HEAD, so `behind` means main has commits the clone
  * lacks, and `behind_by` counts them. One request, held to two seconds: the

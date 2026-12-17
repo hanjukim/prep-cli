@@ -57,7 +57,7 @@ const USAGE = [
   "       prep upgrade",
   "",
   "  chef      Check this machine for the prerequisite package manager, the standard tools, and",
-  "            the agent CLIs. Every gap is reported with what closes it; prep installs nothing.",
+  "            the agent CLIs. Every gap is reported with what closes it; chef installs nothing.",
   "            It also asks a few fixed read-only questions — GitHub login, git identity, and a",
   "            login per installed agent CLI — and reports what only you can close.",
   "",
