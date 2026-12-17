@@ -203,5 +203,18 @@ export type PrepDirFn = () => PrepDir;
  */
 export type StepFn = (argv: readonly string[], cwd: string) => Promise<number>;
 
+/**
+ * How prep's clone stands against main on GitHub. `behind` means main has
+ * commits the clone lacks, `behindBy` of them; `ahead` and `diverged` mean the
+ * clone holds commits main does not.
+ */
+export type Latest = { status: "identical" | "ahead" | "behind" | "diverged"; behindBy: number };
+
+/**
+ * How chef asks whether a newer prep is on main. It rejects whenever no answer
+ * came. Tests replace it, so no test reaches GitHub.
+ */
+export type LatestFn = () => Promise<Latest>;
+
 /** One entry's wanted state paired with what the machine actually holds. */
 export type Row = { spec: ToolSpec; result: CheckResult };
