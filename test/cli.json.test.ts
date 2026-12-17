@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
 import { type RunDeps, type RunResult, run as runCli } from "../src/cli.ts";
-import type { WhichFn } from "../src/types.ts";
+import type { LatestFn, WhichFn } from "../src/types.ts";
+
+/** prep's clone is main's own commit. */
+const CURRENT: LatestFn = async () => ({ status: "identical", behindBy: 0 });
 
 /** Only the two extremes, all found and none found, so a growing registry cannot shake these. */
 const FOUND_ALL: WhichFn = (binary) => `/usr/bin/${binary}`;
@@ -9,8 +12,9 @@ const FOUND_NONE: WhichFn = () => null;
 
 function run(argv: readonly string[], deps: RunDeps = {}): Promise<RunResult> {
   // The check fake answers yes to everything, so chef's pass half is a
-  // constant here and no test starts a real process.
-  return runCli(argv, { which: FOUND_ALL, check: () => true, ...deps });
+  // constant here and no test starts a real process. The clone is main's own
+  // commit, so no update notice is asked of GitHub or added to stderr.
+  return runCli(argv, { which: FOUND_ALL, check: () => true, latest: CURRENT, ...deps });
 }
 
 type Payload = {

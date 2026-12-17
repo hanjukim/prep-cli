@@ -16,6 +16,7 @@ type Ran = { command: string; cwd: string };
  */
 function prepAt(path: string, options: { isClone?: boolean; exits?: Record<string, number> } = {}) {
   const ran: Ran[] = [];
+  let asked = 0;
   const deps: RunDeps = {
     prepDir: () => ({ path, isClone: options.isClone ?? true }),
     step: async (argv, cwd) => {
@@ -23,8 +24,12 @@ function prepAt(path: string, options: { isClone?: boolean; exits?: Record<strin
       ran.push({ command, cwd });
       return options.exits?.[command] ?? 0;
     },
+    latest: async () => {
+      asked += 1;
+      return { status: "behind", behindBy: 3 };
+    },
   };
-  return { deps, ran };
+  return { deps, ran, asked: () => asked };
 }
 
 const UPDATE = ["git pull --ff-only", "bun install --frozen-lockfile", "bun link"];
@@ -47,6 +52,12 @@ describe("in a clone", () => {
     expect(result.exitCode).toBe(0);
     expect(result.stderr).toBe("");
     expect(result.stdout).toMatchSnapshot();
+  });
+
+  test("asks GitHub nothing", async () => {
+    const prep = prepAt("/opt/prep-cli");
+    await run(["upgrade"], prep.deps);
+    expect(prep.asked()).toBe(0);
   });
 });
 
