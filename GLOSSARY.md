@@ -21,9 +21,11 @@ the **bootstrap script**'s prep step runs there, and names `prep chef` as the
 _Avoid_: self-update
 
 **update notice**:
-The one line human-mode **chef** adds to stderr after its report when main has
-commits prep's clone lacks, with how many and `prep upgrade`. Absent under
-`--json` and whenever GitHub gives no answer.
+The one line human-mode **chef** adds to stderr after its report when the
+clone's upstream, the branch **upgrade**'s `git pull` fast-forwards from, has
+commits prep's clone lacks, with how many, the upstream's name and
+`prep upgrade`. Absent under `--json`, where that upstream is not on GitHub,
+and whenever GitHub gives no answer.
 _Avoid_: update check, version warning
 
 **harness**:

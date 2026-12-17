@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-import { compareWithMain } from "./compare.ts";
+import { compareWithUpstream } from "./compare.ts";
 import { runPass, spawnCheck, withProgress } from "./pass.ts";
 import { UnsupportedPlatformError, detectPlatform } from "./platform.ts";
 import { readPrepDir } from "./prep-dir.ts";
@@ -10,7 +10,7 @@ import { renderHuman } from "./report/human.ts";
 import { renderJson } from "./report/json.ts";
 import { INDENT } from "./report/layout.ts";
 import { spawnCommand } from "./upgrade-runner.ts";
-import type { CheckFn, CommandFn, CompareFn, PrepDir, PrepDirFn, WhichFn } from "./types.ts";
+import type { CheckFn, CommandFn, CompareFn, PrepDir, PrepDirFn, UpstreamComparison, WhichFn } from "./types.ts";
 
 export type RunDeps = {
   /** A platform string used instead of detection. Lets tests cover macOS and Linux without either machine. */
@@ -36,8 +36,8 @@ export type RunDeps = {
   /** How upgrade runs each of its commands. Tests replace it, so no test starts git or bun. */
   runCommand?: CommandFn;
   /**
-   * How human-mode chef asks GitHub whether main has commits prep's clone
-   * lacks. Tests replace it, so no test reaches the network.
+   * How human-mode chef asks GitHub whether the upstream of prep's clone has
+   * commits the clone lacks. Tests replace it, so no test reaches the network.
    */
   compare?: CompareFn;
 };
@@ -137,7 +137,7 @@ async function chef(deps: RunDeps, json: boolean): Promise<RunResult> {
   // Asked first, so its wait overlaps the pass checks' instead of adding to
   // them. Never under --json: the bootstrap script reads that, and its timing
   // and its stderr stay the report's own.
-  const behind = json ? null : commitsBehind(deps.compare ?? compareWithMain);
+  const behind = json ? null : behindUpstream(deps.compare ?? compareWithUpstream);
 
   const specs = all();
   const which = deps.which ?? bunWhich;
@@ -166,21 +166,24 @@ async function chef(deps: RunDeps, json: boolean): Promise<RunResult> {
   // for years — an account nobody opened is not a broken machine.
   const hasGaps = results.some((result) => result.status === "missing");
 
-  const count = await behind;
-  const stderr = count ? `\nThis prep is ${count} commit${count === 1 ? "" : "s"} behind main. Run: prep upgrade\n` : "";
+  const comparison = await behind;
+  const stderr = comparison
+    ? `\nThis prep is ${comparison.behindBy} commit${comparison.behindBy === 1 ? "" : "s"} behind ${comparison.upstream}. Run: prep upgrade\n`
+    : "";
 
   return { stdout, stderr, exitCode: hasGaps ? EXIT_OBSERVED : EXIT_OK };
 }
 
 /**
- * How many commits main has that prep's clone lacks, for the update notice, or
- * null where there is nothing to tell: the clone is current, ahead or
- * diverged, or no answer came.
+ * The answer that gives the update notice, how many commits the upstream has
+ * that prep's clone lacks and which upstream it is, or null where there is
+ * nothing to tell: the clone is current, ahead or diverged, has no upstream on
+ * GitHub, or no answer came.
  */
-async function commitsBehind(compare: CompareFn): Promise<number | null> {
+async function behindUpstream(compare: CompareFn): Promise<Extract<UpstreamComparison, { status: "behind" }> | null> {
   try {
     const answer = await compare();
-    return answer.status === "behind" ? answer.behindBy : null;
+    return answer.status === "behind" ? answer : null;
   } catch {
     return null;
   }

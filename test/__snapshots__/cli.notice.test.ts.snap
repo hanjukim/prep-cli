@@ -1,13 +1,13 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`when main has commits the clone lacks one line on stderr names how many and says to run prep upgrade 1`] = `
+exports[`when the upstream has commits the clone lacks one line on stderr names how many and says to run prep upgrade 1`] = `
 "
-This prep is 3 commits behind main. Run: prep upgrade
+This prep is 3 commits behind origin/main. Run: prep upgrade
 "
 `;
 
-exports[`when main has commits the clone lacks one commit is named in the singular 1`] = `
+exports[`when the upstream has commits the clone lacks one commit is named in the singular 1`] = `
 "
-This prep is 1 commit behind main. Run: prep upgrade
+This prep is 1 commit behind origin/main. Run: prep upgrade
 "
 `;
