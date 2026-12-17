@@ -2,11 +2,13 @@
 
 import { runPass, spawnCheck, withProgress } from "./pass.ts";
 import { UnsupportedPlatformError, detectPlatform } from "./platform.ts";
+import { readPrepDir } from "./prep-dir.ts";
 import { bunWhich, checkAll } from "./probe.ts";
 import { all, passItems } from "./registry.ts";
 import { renderHuman } from "./report/human.ts";
 import { renderJson } from "./report/json.ts";
-import type { CheckFn, WhichFn } from "./types.ts";
+import { INDENT } from "./report/layout.ts";
+import type { CheckFn, PrepDir, PrepDirFn, WhichFn } from "./types.ts";
 
 export type RunDeps = {
   /** A platform string used instead of detection. Lets tests cover macOS and Linux without either machine. */
@@ -23,6 +25,12 @@ export type RunDeps = {
    * terminal, so `run` itself never reads process state.
    */
   progress?: (text: string) => void;
+  /**
+   * How upgrade finds the directory prep runs from, the one that holds the real
+   * `src/`. Tests replace it the way they replace `which`, so no test reads the
+   * file system.
+   */
+  prepDir?: PrepDirFn;
 };
 
 export type RunResult = { stdout: string; stderr: string; exitCode: number };
@@ -37,15 +45,20 @@ const EXIT_ERROR = 2;
 
 const USAGE = [
   "Usage: prep chef [--json]",
+  "       prep upgrade",
   "",
   "  chef      Check this machine for the prerequisite package manager, the standard tools, and",
   "            the agent CLIs. Every gap is reported with what closes it; prep installs nothing.",
   "            It also asks a few fixed read-only questions — GitHub login, git identity, and a",
   "            login per installed agent CLI — and reports what only you can close.",
   "",
-  "  --json    Print the report as is, instead of the human wording.",
+  "  upgrade   Print the lines that update prep's own clone. prep runs none of them.",
   "",
-  "Exit codes: 0 no gaps · 1 chef found gaps · 2 tool error",
+  "  --json    Print chef's report as is, instead of the human wording.",
+  "",
+  "Exit codes: 0  chef found no gaps · upgrade printed its lines",
+  "            1  chef found gaps",
+  "            2  tool error · upgrade found no clone",
 ].join("\n");
 
 function usage(): RunResult {
@@ -81,6 +94,12 @@ export async function run(argv: readonly string[], deps: RunDeps = {}): Promise<
   if (help || command === "help") return usage();
 
   if (command === undefined) return fail("A subcommand is required.");
+
+  if (command === "upgrade") {
+    if (operands.length > 0) return fail(`upgrade takes no operand: ${operands.join(" ")}`);
+    if (json) return fail("upgrade takes no --json.");
+    return upgrade((deps.prepDir ?? readPrepDir)());
+  }
 
   if (command !== "chef") return fail(`Unknown subcommand: ${command}`);
 
@@ -133,6 +152,43 @@ async function chef(deps: RunDeps, json: boolean): Promise<RunResult> {
   const hasGaps = results.some((result) => result.status === "missing");
 
   return { stdout, stderr: "", exitCode: hasGaps ? EXIT_OBSERVED : EXIT_OK };
+}
+
+/**
+ * The lines the bootstrap script's prep step runs, for this prep's clone.
+ * Changing the machine is the bootstrap script's alone, so they are printed and
+ * a person runs them.
+ */
+function upgrade(prepDir: PrepDir): RunResult {
+  if (!prepDir.isClone) {
+    return {
+      stdout: "",
+      stderr: [
+        `The prep at ${prepDir.path} is not a git clone, so no line can update it. Install prep with the one-liner:`,
+        "",
+        INDENT + "curl -fsSL https://raw.githubusercontent.com/hanjukim/prep-cli/main/scripts/bootstrap.sh | bash",
+        "",
+      ].join("\n"),
+      exitCode: EXIT_ERROR,
+    };
+  }
+
+  const quoted = shellWord(prepDir.path);
+  const stdout = [
+    "prep runs nothing. These lines update it:",
+    "",
+    INDENT + `git -C ${quoted} pull --ff-only`,
+    INDENT + `(cd ${quoted} && bun install --frozen-lockfile && bun link)`,
+    "",
+    "Next: prep chef — a newer prep may name new gaps.",
+    "",
+  ].join("\n");
+  return { stdout, stderr: "", exitCode: EXIT_OK };
+}
+
+/** One shell word: bare where nothing in it is special to a shell, single-quoted otherwise. */
+function shellWord(text: string): string {
+  return /^[\w@%+=:,./-]+$/.test(text) ? text : `'${text.replaceAll("'", "'\\''")}'`;
 }
 
 export async function main(argv: readonly string[] = Bun.argv.slice(2)): Promise<never> {

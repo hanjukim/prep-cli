@@ -187,5 +187,14 @@ export type CheckResult = {
 /** How executables are found. Tests replace it with a fake. */
 export type WhichFn = (binary: string) => string | null;
 
+/**
+ * The directory prep runs from: the one that holds its `src/`. A clone when a
+ * `.git` is there, as a directory or, in a worktree, as a file.
+ */
+export type PrepDir = { path: string; isClone: boolean };
+
+/** How prep finds its own directory. Tests replace it with a fake. */
+export type PrepDirFn = () => PrepDir;
+
 /** One entry's wanted state paired with what the machine actually holds. */
 export type Row = { spec: ToolSpec; result: CheckResult };
