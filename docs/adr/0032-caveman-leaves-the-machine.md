@@ -2,7 +2,9 @@
 
 **Date:** 2026-12-17
 **Status:** Accepted — supersedes decisions 1 and 3 of ADR-0001. Narrows
-decision 7 of ADR-0017 to one plugin.
+decision 7 of ADR-0017 to one plugin. That plugin, `mattpocock-skills`, is no
+longer installed either: ADR-0033 brings the skills through skillshare, and the
+official marketplace stays for `prep setup`'s language server plugins.
 **Sources:** ADR-0001, ADR-0017, ADR-0022; a review of the Claude Code setup on
 the machine this project is worked on, 2026-12-16
 

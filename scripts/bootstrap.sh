@@ -74,6 +74,14 @@ SCRIPT_URL="${SCRIPT_URL:-https://raw.githubusercontent.com/hanjukim/prep-cli/ma
 PREPARED_REPO="${PREPARED_REPO:-}"
 PROJECT_DIR="${PROJECT_DIR:-}"
 
+# The git repository a person keeps their skills in. Step 6 hands it to
+# `skillshare init`, which pulls the skills and links them into every harness it
+# finds (docs/adr/0033). Like the project repository it is somebody's own and
+# this script cannot know it; unlike that one it is not asked for. A run that
+# sets it gets skillshare initialised from it, and a run that does not ends
+# with the init command printed, the repository left for the person to fill in.
+SKILLSHARE_REPO="${SKILLSHARE_REPO:-}"
+
 # The vendor's native installer. One command covers macOS, Linux and WSL, it
 # wants neither sudo nor a package manager, and it auto-updates (docs/adr/0013).
 CLAUDE_INSTALL_URL="https://claude.ai/install.sh"
@@ -89,6 +97,11 @@ NODE_VERSION="v24.18.1"
 NODE_DIST="https://nodejs.org/dist/${NODE_VERSION}"
 GH_VERSION="2.97.0"
 GH_DIST="https://github.com/cli/cli/releases/download/v${GH_VERSION}"
+
+# skillshare is pinned the same way on Linux, for the same reason; macOS takes
+# brew's, as it does for Node and gh (docs/adr/0033).
+SKILLSHARE_VERSION="0.38.6"
+SKILLSHARE_DIST="https://github.com/runkids/skillshare/releases/download/v${SKILLSHARE_VERSION}"
 
 # Where bun installs, which is also where bun's `link` puts prep in step 7. It
 # is settled here rather than at step 3 because the messages this script hands
@@ -288,9 +301,9 @@ ask_optional() {
     fail "The terminal closed before that question was answered."
 }
 
-# Node and gh arrive on Linux the same way: a vendor tarball, a checksum file
-# published beside it, and an unpack into a versioned directory under
-# ~/.local/share with symlinks into ~/.local/bin. No sudo, no distribution
+# Node, gh and skillshare arrive on Linux the same way: a vendor tarball, a
+# checksum file published beside it, and an unpack into a versioned directory
+# under ~/.local/share with symlinks into ~/.local/bin. No sudo, no distribution
 # repository, no version manager (docs/adr/0017).
 #
 #   $1 what to call it in a message
@@ -298,10 +311,12 @@ ask_optional() {
 #   $3 the URL the tarball comes from
 #   $4 the URL of the checksum file
 #   $5 the directory to unpack into
+#   $6 where the binaries sit inside the tarball. Node and gh wrap theirs in a
+#      top directory named for the release, and skillshare's lie at the top.
 #   rest: the binaries to link into ~/.local/bin
 install_tarball() {
-  local label="$1" file="$2" tarball_url="$3" sums_url="$4" home="$5"
-  shift 5
+  local label="$1" file="$2" tarball_url="$3" sums_url="$4" home="$5" bin="$6"
+  shift 6
 
   local tmp binary
   tmp="$(mktemp -d)"
@@ -324,11 +339,11 @@ install_tarball() {
   mkdir -p "$home" "$HOME/.local/bin"
   # GNU tar reads the compression off the file, so .tar.xz and .tar.gz are the
   # same call here.
-  tar -xf "$tmp/$file" -C "$home" --strip-components=1
+  tar -xf "$tmp/$file" -C "$home"
   rm -rf "$tmp"
 
   for binary in "$@"; do
-    ln -sf "$home/bin/$binary" "$HOME/.local/bin/$binary"
+    ln -sf "$home/$bin/$binary" "$HOME/.local/bin/$binary"
   done
 }
 
@@ -844,16 +859,19 @@ case "$(uname -s)" in
   *) fail "This script runs on macOS and Debian-family Linux. uname says: $(uname -s)" ;;
 esac
 
-# Node and gh each publish one build per architecture and each spells the names
-# its own way. uname is read once here and both spellings come off it.
+# Node, gh and skillshare each publish one build per architecture and each
+# spells the names its own way. uname is read once here and every spelling comes
+# off it.
 case "$(uname -m)" in
   x86_64 | amd64)
     NODE_ARCH="x64"
     GH_ARCH="amd64"
+    SKILLSHARE_ARCH="amd64"
     ;;
   arm64 | aarch64)
     NODE_ARCH="arm64"
     GH_ARCH="arm64"
+    SKILLSHARE_ARCH="arm64"
     ;;
   *) fail "This chain needs a 64-bit x86 or ARM machine. uname says: $(uname -m)" ;;
 esac
@@ -1015,6 +1033,7 @@ else
     "${NODE_DIST}/node-${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz" \
     "${NODE_DIST}/SHASUMS256.txt" \
     "$HOME/.local/share/node/${NODE_VERSION}" \
+    "node-${NODE_VERSION}-linux-${NODE_ARCH}/bin" \
     node npm npx
 fi
 
@@ -1039,6 +1058,7 @@ else
     "${GH_DIST}/gh_${GH_VERSION}_linux_${GH_ARCH}.tar.gz" \
     "${GH_DIST}/gh_${GH_VERSION}_checksums.txt" \
     "$HOME/.local/share/gh/${GH_VERSION}" \
+    "gh_${GH_VERSION}_linux_${GH_ARCH}/bin" \
     gh
 fi
 
@@ -1081,20 +1101,19 @@ have claude ||
 # exists (docs/adr/0017).
 claude --version
 
-# The plugin this project's own loop runs on. A harness without it starts, but
-# it starts without the skills the repository's conventions assume, so it
-# belongs to the machine the same way the harness does. It is the only one:
-# caveman was installed here too until docs/adr/0032.
+# The marketplace `prep setup` names plugins from. The language server plugin a
+# project's type calls for is installed with `claude plugin install
+# <name>@claude-plugins-official`, which finds nothing until the marketplace is
+# declared. No plugin is installed here: the skills this project's loop runs on
+# came as the mattpocock-skills plugin until docs/adr/0033, and come through
+# skillshare below now.
 #
 # `claude plugin` is a plain command with an exit code, not a session command
 # typed at a prompt: nothing here needs a terminal, and a first `claude` run
-# would be busy asking for a login anyway.
+# would be busy asking for a login anyway. A marketplace already declared
+# reports so and exits 0, which is what makes a second run pass straight through.
 #
-# Every line is idempotent. A marketplace already declared and a plugin already
-# installed both report so and exit 0, which is what makes a second run of this
-# script pass straight through.
-#
-# **A plugin is a gap, not a link.** The harness starts without one, so a
+# **A marketplace is a gap, not a link.** The harness starts without one, so a
 # marketplace that will not add is collected and printed at the end rather than
 # ending a run that has not installed prep yet (docs/adr/0022). A marketplace is
 # somebody else's file and its schema moves; a run that lost the whole machine to
@@ -1102,17 +1121,63 @@ claude --version
 #
 # stdin is closed for the reason step 8 closes it: this script is read from a
 # pipe, so a command that reads a line eats the script behind it.
-echo "Installing the plugin this project's loop uses."
-
-install_plugin() {
+install_gap() {
   if ! "$@" </dev/null; then
     printf 'That one did not install. Carrying on.\n' >&2
     FAILED_GAPS="${FAILED_GAPS}  $*"$'\n'
   fi
 }
 
-install_plugin claude plugin marketplace add anthropics/claude-plugins-official
-install_plugin claude plugin install mattpocock-skills@claude-plugins-official
+install_gap claude plugin marketplace add anthropics/claude-plugins-official
+
+# The skills this project's loop runs on. skillshare keeps a person's skills in
+# one git repository and links them into every harness it finds on the machine,
+# so the same skills reach a Mac and a Linux box from one place (docs/adr/0033).
+# It comes after Claude Code because `init` sets up the harnesses it finds, and
+# ~/.claude exists by now.
+#
+# The binary is installed the way gh is, and like gh a failure stops the run:
+# it is a pinned release checked against its own checksum file, not a file
+# whose schema moves under it.
+if have skillshare; then
+  echo "skillshare is already here."
+elif [ "$PLATFORM" = "macos" ]; then
+  brew install skillshare
+else
+  install_tarball \
+    "skillshare ${SKILLSHARE_VERSION} for linux-${SKILLSHARE_ARCH}" \
+    "skillshare_${SKILLSHARE_VERSION}_linux_${SKILLSHARE_ARCH}.tar.gz" \
+    "${SKILLSHARE_DIST}/skillshare_${SKILLSHARE_VERSION}_linux_${SKILLSHARE_ARCH}.tar.gz" \
+    "${SKILLSHARE_DIST}/checksums.txt" \
+    "$HOME/.local/share/skillshare/${SKILLSHARE_VERSION}" \
+    "." \
+    skillshare
+fi
+
+have skillshare ||
+  fail "skillshare is installed but skillshare is not on PATH. Expected it in $HOME/.local/bin"
+skillshare version
+
+# What skillshare is pointed at is the person's own repository, so it is
+# initialised only from one the run was given. It is `skillshare init` and never
+# a config.yaml carried over from another machine: the file holds absolute paths
+# and the harnesses found on the machine that wrote it, and init writes both for
+# this one.
+#
+# A machine that already has a config keeps it. `skillshare status` fails when
+# there is none, and a second init over a working setup is not something
+# this script should do to anybody. An init that fails is a gap; one whose
+# remote cannot be reached says so itself and still exits 0, having linked the
+# remote and pulled nothing.
+SKILLS_UNNAMED=0
+if skillshare status >/dev/null 2>&1 </dev/null; then
+  echo "skillshare is already set up."
+elif [ -n "$SKILLSHARE_REPO" ]; then
+  install_gap skillshare init --remote "$SKILLSHARE_REPO" --git-root root
+else
+  SKILLS_UNNAMED=1
+  echo "No skills repository was named, so skillshare is left for you to set up."
+fi
 
 # ---------------------------------------------------------------------------
 # 7. prep
@@ -1329,6 +1394,16 @@ closing_message() {
     printf '\nThese tools are installed under another name, and this run could not\n'
     printf 'give them their own. `prep chef` reports them as missing until it can:\n'
     printf '%s' "$FAILED_LINKS"
+  fi
+
+  # Step 6 installed skillshare and had no repository to point it at. The
+  # command is printed with the url left to fill in, because whose skills these
+  # are is the one thing this run could not know (docs/adr/0033).
+  if [ "$SKILLS_UNNAMED" -eq 1 ]; then
+    printf '\nskillshare is installed and holds no skills yet. Point it at the git\n'
+    printf 'repository your skills live in, and it pulls them and links them into\n'
+    printf 'Claude Code:\n'
+    printf '  skillshare init --remote "<skills repo url>" --git-root root\n'
   fi
 
   # The GitHub login and the git identity used to be asked about here, each

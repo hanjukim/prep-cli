@@ -290,10 +290,14 @@ and the login by whether there is one already, running the script again picks up
 where it stopped. What comes back from `--json` is a different kind of thing: a
 machine missing `fd` is an inconvenience, so a gap that will not close is
 collected and printed at the end, and the project still gets set up. **The
-harness's plugins are gaps too** (docs/adr/0022). The harness is a link because
-without it nobody reads the guidance `prep setup` seeds; a plugin has
-no such claim, and a marketplace is somebody else's file whose schema moves. A
-run that lost a whole machine to one is what that costs, and it happened.
+harness's marketplace is a gap too** (docs/adr/0022). The harness is a link
+because without it nobody reads the guidance `prep setup` seeds; a marketplace
+has no such claim, and it is somebody else's file whose schema moves. A run that
+lost a whole machine to one is what that costs, and it happened. skillshare,
+which brings the skills the harness runs with, is installed like gh and stops
+the run when it fails, because it is a pinned release checked against its own
+checksums. Its `init` is a gap: it reaches the person's own skills repository,
+and runs only when `SKILLSHARE_REPO` names one (docs/adr/0033).
 
 **Only the script changes the machine.** prep starts nothing but the fixed
 read-only questions its **pass** items ask — `gh auth status`, `git config

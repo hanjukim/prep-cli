@@ -43,6 +43,16 @@ front of the login, because a browser login cannot be performed on somebody's
 behalf, and running it again picks up where it stopped. A run that names no
 project meets neither.
 
+The script also installs [skillshare](https://github.com/runkids/skillshare),
+which keeps your skills in one git repository and links them into Claude Code.
+Name that repository ahead of the run and the script sets skillshare up from it:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/hanjukim/prep-cli/main/scripts/bootstrap.sh | SKILLSHARE_REPO="<skills repo url>" bash
+```
+
+Without it, the run ends with the `skillshare init` command to run yourself.
+
 On a machine that already has bun, prep runs straight from a clone:
 
 ```sh
