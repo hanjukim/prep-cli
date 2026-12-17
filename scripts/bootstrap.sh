@@ -351,6 +351,37 @@ install_tarball() {
   done
 }
 
+# bun and Claude Code arrive through their vendors' own install scripts, each
+# downloaded to a file and run from there with stdin closed.
+#
+# Piped in as `curl … | bash`, an installer is read off its stdin, and every
+# command it runs inherits that stdin with the rest of the installer still in
+# it. One that reads its stdin takes that rest, and the installer ends there
+# with exit 0. In Claude Code's, what follows `claude install` is the failure
+# handling — the explanation for an install killed by a signal, out of memory
+# on Linux as a rule, and the exit with its code — so a failed install would
+# pass and say nothing. From a file, the installer's text is out of every
+# command's reach; /dev/null keeps this script's own text, which the one-liner
+# also reads from a pipe, out of reach too.
+#
+# The template names TMPDIR outright, because macOS's mktemp ignores it when
+# left to choose.
+#
+#   $1 the installer's URL
+run_installer() {
+  local installer status=0
+  installer="$(mktemp "${TMPDIR:-/tmp}/prep-installer.XXXXXX")"
+
+  if curl -fsSL -o "$installer" "$1"; then
+    bash "$installer" </dev/null || status=$?
+  else
+    status=$?
+  fi
+
+  rm -f "$installer"
+  return "$status"
+}
+
 # Gives a tool the name it is called by, where the package shipped another one.
 #
 # Debian family installs fd-find as fdfind and bat as batcat, because both names
@@ -981,7 +1012,7 @@ put_installed_on_path "$BUN_INSTALL/bin" bun
 if have bun; then
   echo "bun is already here."
 else
-  curl -fsSL https://bun.sh/install | bash
+  run_installer https://bun.sh/install
 fi
 
 # Unconditionally this time, and not only where bun came from here. Step 7 runs
@@ -1092,7 +1123,7 @@ put_installed_on_path "$HOME/.local/bin" claude
 if have claude; then
   echo "Claude Code is already here."
 else
-  curl -fsSL "$CLAUDE_INSTALL_URL" | bash
+  run_installer "$CLAUDE_INSTALL_URL"
 fi
 
 # ~/.local/bin is on PATH for the rest of this run either way, which is what

@@ -23,8 +23,8 @@ native installer, and does not go through the registry for it.**
 
 1. **Claude Code is a link, installed before prep.** A failed install stops the
    run, as every link does.
-2. **The command is `curl -fsSL https://claude.ai/install.sh | bash`.** The
-   script holds that string itself rather than reading it out of `--json`.
+2. **The installer is `https://claude.ai/install.sh`.** The script holds that
+   URL itself rather than reading a command out of `--json`.
 3. **Codex is not in the chain.** chef reports it as a gap and a person
    installs it.
 4. **The registry keeps its own harness entry, with the same command.** chef
@@ -48,9 +48,10 @@ native installer, and does not go through the registry for it.**
 - **Why Codex is left out.** Taking both doubles the browser logins for
   somebody who has never opened a terminal. One harness in the chain, the other
   named by chef, keeps the manual steps at one.
-- **`curl | bash` was already allowed.** ADR-0009 decision 5 put the script
-  outside prep's own execution rules. brew and bun ship the same way, and this
-  is the place where a person reads a URL and decides to run it.
+- **Running a vendor's install script was already allowed.** ADR-0009 decision
+  5 put the script outside prep's own execution rules. brew and bun ship as
+  install scripts too, and this is the place where a person reads a URL and
+  decides to run it.
 
 ## Considered Options
 
