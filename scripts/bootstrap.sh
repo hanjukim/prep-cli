@@ -280,7 +280,7 @@ install_tarball() {
   shift 6
 
   local tmp binary
-  tmp="$(mktemp -d)"
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/prep-tarball.XXXXXX")"
 
   printf 'Downloading %s.\n' "$label"
   curl -fsSL -o "$tmp/$file" "$tarball_url"
