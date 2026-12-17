@@ -9,8 +9,8 @@ import { all, passItems } from "./registry.ts";
 import { renderHuman } from "./report/human.ts";
 import { renderJson } from "./report/json.ts";
 import { INDENT } from "./report/layout.ts";
-import { spawnStep } from "./upgrade-runner.ts";
-import type { CheckFn, LatestFn, PrepDir, PrepDirFn, StepFn, WhichFn } from "./types.ts";
+import { spawnCommand } from "./upgrade-runner.ts";
+import type { CheckFn, LatestFn, PrepDir, PrepDirFn, CommandFn, WhichFn } from "./types.ts";
 
 export type RunDeps = {
   /** A platform string used instead of detection. Lets tests cover macOS and Linux without either machine. */
@@ -34,7 +34,7 @@ export type RunDeps = {
    */
   prepDir?: PrepDirFn;
   /** How upgrade runs each of its commands. Tests replace it, so no test starts git or bun. */
-  step?: StepFn;
+  runCommand?: CommandFn;
   /**
    * How human-mode chef asks GitHub whether main has commits prep's clone
    * lacks. Tests replace it, so no test reaches the network.
@@ -108,7 +108,7 @@ export async function run(argv: readonly string[], deps: RunDeps = {}): Promise<
   if (command === "upgrade") {
     if (operands.length > 0) return fail(`upgrade takes no operand: ${operands.join(" ")}`);
     if (json) return fail("upgrade takes no --json.");
-    return upgrade((deps.prepDir ?? readPrepDir)(), deps.step ?? spawnStep);
+    return upgrade((deps.prepDir ?? readPrepDir)(), deps.runCommand ?? spawnCommand);
   }
 
   if (command !== "chef") return fail(`Unknown subcommand: ${command}`);
@@ -201,7 +201,7 @@ const UPDATE_COMMANDS = [
  * returns here is only the line after them: the next action, or the command
  * that stopped the run.
  */
-async function upgrade(prepDir: PrepDir, step: StepFn): Promise<RunResult> {
+async function upgrade(prepDir: PrepDir, runCommand: CommandFn): Promise<RunResult> {
   if (!prepDir.isClone) {
     return {
       stdout: "",
@@ -216,7 +216,7 @@ async function upgrade(prepDir: PrepDir, step: StepFn): Promise<RunResult> {
   }
 
   for (const argv of UPDATE_COMMANDS) {
-    const code = await step(argv, prepDir.path);
+    const code = await runCommand(argv, prepDir.path);
     if (code !== 0) {
       const stderr = `\nupgrade stopped: ${argv.join(" ")} exited ${code} in ${prepDir.path}. Nothing after it ran.\n`;
       return { stdout: "", stderr, exitCode: EXIT_ERROR };

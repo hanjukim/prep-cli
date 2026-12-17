@@ -1,4 +1,4 @@
-import type { StepFn } from "./types.ts";
+import type { CommandFn } from "./types.ts";
 
 /**
  * Runs one of the commands `prep upgrade` updates prep's clone with. Beside
@@ -6,10 +6,10 @@ import type { StepFn } from "./types.ts";
  * holds it to that.
  *
  * The command's streams are the terminal's own, so git and bun speak for
- * themselves: what arrived, and why a step failed, is theirs to say. It runs
- * without a shell, from the fixed argv upgrade holds.
+ * themselves: what arrived, and why a command failed, is theirs to say. It
+ * runs without a shell, from the fixed argv upgrade holds.
  */
-export const spawnStep: StepFn = async (argv, cwd) => {
+export const spawnCommand: CommandFn = async (argv, cwd) => {
   try {
     return await Bun.spawn([...argv], { cwd, stdin: "inherit", stdout: "inherit", stderr: "inherit" })
       .exited;

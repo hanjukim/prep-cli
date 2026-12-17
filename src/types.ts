@@ -201,7 +201,7 @@ export type PrepDirFn = () => PrepDir;
  * streams. Resolves to the exit code. Tests replace it, so no test starts git
  * or bun.
  */
-export type StepFn = (argv: readonly string[], cwd: string) => Promise<number>;
+export type CommandFn = (argv: readonly string[], cwd: string) => Promise<number>;
 
 /**
  * How prep's clone stands against main on GitHub. `behind` means main has

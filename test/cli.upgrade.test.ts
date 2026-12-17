@@ -19,7 +19,7 @@ function prepAt(path: string, options: { isClone?: boolean; exits?: Record<strin
   let asked = 0;
   const deps: RunDeps = {
     prepDir: () => ({ path, isClone: options.isClone ?? true }),
-    step: async (argv, cwd) => {
+    runCommand: async (argv, cwd) => {
       const command = argv.join(" ");
       ran.push({ command, cwd });
       return options.exits?.[command] ?? 0;
