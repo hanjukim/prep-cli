@@ -41,7 +41,7 @@ export function check(spec: ToolSpec, platform: Platform, which: WhichFn = bunWh
 
   // Read out of the table rather than looked up. What the shipped name resolves
   // to is asked where the link is made, on a machine the installs have already
-  // run over (docs/adr/0025), and a second lookup here would answer for the
+  // run over, and a second lookup here would answer for the
   // machine as it stood before them.
   return {
     id: spec.id,

@@ -7,7 +7,7 @@ import type { SetupFs, WhichFn } from "../src/types.ts";
 /**
  * The reading subcommand is `chef`, and `doctor` is not a spelling of it.
  *
- * The name was renamed outright rather than aliased (docs/adr/0029), so this
+ * The name was renamed outright rather than aliased (docs/adr/0027), so this
  * holds both halves: the new name works everywhere the old one did, and the old
  * one is refused like any other word. An alias would have made these two tests
  * contradict each other, which is the point of writing them together.
@@ -106,14 +106,7 @@ describe("the name a machine reads", () => {
   });
 });
 
-/**
- * The rename is only finished if the old word is gone from what runs.
- *
- * `docs/adr/` is deliberately excluded: a record is not edited into agreement
- * with a later one (`CONTRIBUTING.md`), so every record that argued about doctor
- * keeps saying doctor, and three of them carry it in their file name. The
- * glossary is what tells a reader the two words are one thing.
- */
+/** The rename is only finished if the old word is gone from what runs. */
 describe("nothing that runs still says doctor", () => {
   const sources = ["src", "scripts"].flatMap((directory) =>
     [...new Bun.Glob("**/*.{ts,sh}").scanSync(directory)].map((entry) => `${directory}/${entry}`),
@@ -140,8 +133,6 @@ describe("nothing that runs still says doctor", () => {
  * document either never had the word or has finished with it — the script's own
  * glossary included, which is the one most likely to drift, since it borrows
  * prep's vocabulary rather than defining it (`CONTEXT-MAP.md`).
- *
- * `docs/adr/` is excluded, as above.
  */
 describe("the old word survives in prose only where it is explained", () => {
   const prose = [...new Bun.Glob("*.md").scanSync(".")].concat("scripts/CONTEXT.md");
@@ -156,5 +147,30 @@ describe("the old word survives in prose only where it is explained", () => {
     for (const path of holding) {
       expect(readFileSync(path, "utf8")).toInclude("chef");
     }
+  });
+});
+
+/**
+ * A record states what holds today, so it says chef. It may name `doctor` under
+ * its Considered Options heading, as the name that was dropped, and nowhere
+ * else — its file name included.
+ */
+describe("a record names doctor only as the name it dropped", () => {
+  const records = [...new Bun.Glob("*.md").scanSync("docs/adr")].map(
+    (entry) => `docs/adr/${entry}`,
+  );
+
+  test("there is something to sweep, so an empty list cannot pass this", () => {
+    expect(records.length).toBeGreaterThan(5);
+  });
+
+  test.each(records)("%s", (path) => {
+    expect(path).not.toMatch(/doctor/i);
+    const said = readFileSync(path, "utf8")
+      .split(/^(?=## )/m)
+      .filter((section) => !section.startsWith("## Considered Options"))
+      .flatMap((section) => section.split("\n"))
+      .filter((line) => /doctor/i.test(line));
+    expect(said).toEqual([]);
   });
 });

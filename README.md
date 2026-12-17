@@ -80,7 +80,7 @@ directory.
 `chef` was called `doctor`, and the old spelling is not accepted — there is one
 name per thing here. The register is a kitchen's, which is what makes the report's
 own vocabulary read: prep is the work before service, and the **pass** is the
-shelf a finished plate waits on (`CONTEXT.md`, `docs/adr/0029`).
+shelf a finished plate waits on (`CONTEXT.md`, `docs/adr/0027`).
 
 Exit codes are read off what the run did, and an observation is kept apart from
 a failure:
@@ -126,8 +126,7 @@ are left where they are.
 
 This repository starts from a single commit. The commits that got the tool here,
 and the issues that drove them, stay on the self-hosted instance it was built on
-— which is why a `#N` in a record resolves nowhere here (`docs/adr/0018`,
-`docs/adr/0019`).
+— which is why a `#N` in a record resolves nowhere here (`docs/adr/0019`).
 
 ## License
 

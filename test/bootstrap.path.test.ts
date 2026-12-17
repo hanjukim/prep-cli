@@ -109,8 +109,8 @@ describe("have", () => {
   });
 
   // WSL puts the Windows PATH on the Linux PATH, so a tool installed for Windows
-  // answers here. Taking it skips the install that belongs on this machine
-  // (docs/adr/0022). `command` is overridden rather than /mnt being created,
+  // answers here. Taking it skips the install that belongs on this machine.
+  // `command` is overridden rather than /mnt being created,
   // because the test has to run on a machine that has no /mnt at all.
   test("refuses a Windows executable reached through a WSL mount", () => {
     const windowsClaude = "command() { echo /mnt/c/Users/x/AppData/Roaming/npm/claude; }";
@@ -612,7 +612,7 @@ describe("the commands the script hands to a person", () => {
   test("the closing message hands this terminal its PATH before naming a tool", () => {
     const done = SCRIPT.slice(SCRIPT.indexOf("==> Done"));
     // Every command a finished run prints as the thing to do goes through this
-    // one block, which prints the env line ahead of them (docs/adr/0028). So
+    // one block, which prints the env line ahead of them. So
     // `cd`, `claude`, `git clone` and `prep setup` are arguments to it rather
     // than lines of their own, and none of them can drift above it.
     expect(done).toContain("announce_next_action");

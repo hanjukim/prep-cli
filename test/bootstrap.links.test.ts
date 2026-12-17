@@ -25,7 +25,7 @@ import type { Platform, WhichFn } from "../src/types.ts";
  * Two halves, tested where each of them lives. `scripts/links.ts` reads the
  * report and pairs the two names off the registry; `link_renamed` in the script
  * decides whether the machine wants a link and writes it. Neither half knows a
- * tool name of its own (docs/adr/0025).
+ * tool name of its own.
  *
  * The shell function is lifted out of the script by name rather than the script
  * being sourced, because the script installs a machine the moment it is read.

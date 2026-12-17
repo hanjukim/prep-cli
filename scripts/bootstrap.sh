@@ -21,7 +21,7 @@
 # that place. It opens the chain, then hands
 # the rest back to prep — `prep chef --json` names a command for every gap that
 # is left and this script runs it. The tool list lives in the registry and never
-# here (docs/adr/0009 decision 3).
+# here (docs/adr/0009 decision 2).
 #
 # The chain carries what the destination needs at run time, which is more than
 # the destination's own installer knows about (docs/adr/0017):
@@ -38,7 +38,7 @@
 #     on the branch that has such a repository to clone: prep's own clone stopped
 #     needing one when this repository was published (docs/adr/0020), so the
 #     login sits inside step 9, after the project has been named, rather than
-#     ahead of everything (docs/adr/0021). A run that names no project meets no
+#     ahead of everything (docs/adr/0017). A run that names no project meets no
 #     login at all. The login itself is a person's step, not this script's:
 #     carrying a dependency and performing an authentication are different
 #     things, and a browser login cannot be carried. The script stops in front of
@@ -55,7 +55,7 @@ set -Eeuo pipefail
 # is developed in (docs/adr/0019); the instance it was built on first is
 # reachable inside one network only, and never by whoever runs this script. It
 # is public (docs/adr/0020), so this clone asks nothing of an account at all —
-# the project clone in step 9 is what still may (docs/adr/0021).
+# the project clone in step 9 is what still may (docs/adr/0017).
 PREP_REPO="${PREP_REPO:-https://github.com/hanjukim/prep-cli.git}"
 PREP_DIR="${PREP_DIR:-$HOME/.prep-cli}"
 
@@ -70,7 +70,7 @@ SCRIPT_URL="${SCRIPT_URL:-https://raw.githubusercontent.com/hanjukim/prep-cli/ma
 # PREPARED_REPO is how a run answers ahead of the question — a fork, a test VM
 # or a run with no terminal sets it and step 9 does not ask. PROJECT_DIR names
 # where the clone lands, and a run that sets it alone is still asked which
-# repository to put there (docs/adr/0015).
+# repository to put there.
 PREPARED_REPO="${PREPARED_REPO:-}"
 PROJECT_DIR="${PROJECT_DIR:-}"
 
@@ -120,7 +120,7 @@ PREP_SHARE="${PREP_SHARE:-$HOME/.local/share/prep}"
 # This script ends by asking a person to do one thing, and the first line of it
 # is the file that gives their terminal the tools. That block is printed among a
 # screen of install output they have just watched scroll by, and everything here
-# exists to keep it from being scrolled past (docs/adr/0024, docs/adr/0028).
+# exists to keep it from being scrolled past (docs/adr/0024).
 #
 # A run whose output is a file or a pipe gets none of it, because escape codes
 # in a log are noise rather than emphasis, and NO_COLOR is honoured because
@@ -198,7 +198,7 @@ fail() {
 # install that belongs here and then drives somebody else's copy: a real run did
 # exactly that, ran the Windows shim under the Linux node this script had just
 # put on PATH, and reached the plugin step with a Claude Code too old to read the
-# marketplace it was handed (docs/adr/0022). Every tool in the chain is exposed
+# marketplace it was handed. Every tool in the chain is exposed
 # to this, not only that one, so the rule lives here rather than at one step.
 have() {
   local path
@@ -353,10 +353,10 @@ install_tarball() {
 # were taken by packages that were there first. The package is half of what a
 # finished machine holds and the name is the other half: `fd` and `bat` are what
 # a person types, what an alias expands to and what a prepared repository's own
-# scripts call (docs/adr/0023).
+# scripts call.
 #
 # This is the one place that closes that half, for every renamed tool at once and
-# whatever apt did with it (docs/adr/0025). The link lands in ~/.local/bin — the
+# whatever apt did with it. The link lands in ~/.local/bin — the
 # directory install_tarball above already links Node, gh and Claude Code into,
 # exported for this run and written into a shell rc for the ones after it. The
 # script decides where a file goes and prep decides what is missing, which is the
@@ -617,7 +617,7 @@ env_line() {
 }
 
 # The one thing a finished run asks somebody to do, drawn so nobody scrolls past
-# it (docs/adr/0028).
+# it.
 #
 # A run reports several things and exactly one of them is the next action, so
 # that one is printed alone, above the heading that turns the rest into
@@ -660,7 +660,7 @@ github_slug() {
 # Whether a public repository is still where it says it is. prep's own is public
 # (docs/adr/0020) and this runs before any login, so the question goes to git
 # rather than to gh: gh makes no unauthenticated call at all, and answers even a
-# public `gh repo view` with "please run: gh auth login" (docs/adr/0021). What is
+# public `gh repo view` with "please run: gh auth login". What is
 # left to guard against once visibility is settled for everybody is a repository
 # that moved or was renamed, and git answers that without an account.
 #
@@ -681,7 +681,7 @@ and run this script again — everything installed so far stays installed."
 # a failed `git clone` runs together: nobody is signed in, and the account that
 # is signed in was never added to the organization. The second is the ordinary
 # case for somebody new, and it is a missing invitation rather than a broken
-# machine (docs/adr/0017).
+# machine.
 require_repo_access() {
   local slug="$1" url="$2" label="$3"
 
@@ -695,7 +695,7 @@ Everything installed so far stays installed, and the script skips it."
 }
 
 # The Claude Code login, in one wording, printed from both places that send
-# somebody to a browser (docs/adr/0028).
+# somebody to a browser.
 #
 # The first `claude` run authenticates through a browser, and no script can do
 # that for anybody. Neither can the GitHub login, and somebody already at a
@@ -721,7 +721,7 @@ MESSAGE
 # It is called from the project step and nowhere else. The project is the only
 # clone left that may need an account, so a run that names none never reaches
 # this, and neither does a project hosted anywhere but github.com
-# (docs/adr/0021).
+# (docs/adr/0017).
 #
 # `gh auth login` is a full-screen prompt that reads the terminal directly, and
 # this script is running from a pipe, so handing it /dev/tty is not enough — a
@@ -730,7 +730,7 @@ MESSAGE
 # things: the script installs gh and then hands the login to the person
 # (docs/adr/0009, docs/adr/0013 decision 5). It hands the Claude Code login over
 # in the same message, because this run ends here and one browser trip answers
-# both (docs/adr/0028).
+# both.
 require_github_login() {
   if gh auth status >/dev/null 2>&1; then
     echo "gh is already logged in."
@@ -786,7 +786,7 @@ $(claude_login_note)"
 # project hosted outside github.com reaches it with no login, and it asks
 # outright. A run that names no project never reaches it at all, and reads about
 # the identity from `prep chef` rather than from this script's ending, which
-# stopped deciding it (docs/adr/0021, docs/adr/0027).
+# stopped deciding it (docs/adr/0017, docs/adr/0027).
 ensure_git_identity() {
   local git_name git_email suggested_name suggested_email gh_id gh_login gh_user
 
@@ -923,7 +923,7 @@ if [ "$PLATFORM" = "macos" ]; then
   # `brew install gh`. Step 8 does not need it — a gap command runs as
   # `bash -c "$command" </dev/null`, so brew has nobody to ask there — but the
   # answer belongs to the run rather than to two call sites, and step 8 stays
-  # covered whatever prep composes for it later (docs/adr/0009 decision 3).
+  # covered whatever prep composes for it later (docs/adr/0009 decision 2).
   export HOMEBREW_NO_ASK=1
 else
   # apt is already the system here, so there is nothing to install before it.
@@ -1105,8 +1105,7 @@ claude --version
 # project's type calls for is installed with `claude plugin install
 # <name>@claude-plugins-official`, which finds nothing until the marketplace is
 # declared. No plugin is installed here: the skills this project's loop runs on
-# came as the mattpocock-skills plugin until docs/adr/0033, and come through
-# skillshare below now.
+# come through skillshare below (docs/adr/0033).
 #
 # `claude plugin` is a plain command with an exit code, not a session command
 # typed at a prompt: nothing here needs a terminal, and a first `claude` run
@@ -1115,7 +1114,7 @@ claude --version
 #
 # **A marketplace is a gap, not a link.** The harness starts without one, so a
 # marketplace that will not add is collected and printed at the end rather than
-# ending a run that has not installed prep yet (docs/adr/0022). A marketplace is
+# ending a run that has not installed prep yet. A marketplace is
 # somebody else's file and its schema moves; a run that lost the whole machine to
 # one is the failure this guards against, and a real run lost one that way.
 #
@@ -1188,7 +1187,7 @@ step "7/10 prep"
 # Asked before the clone, so a repository that has moved reads a sentence about
 # the url rather than git's own "repository not found". This one is public, and
 # no login has happened at this point in the run, so the question goes to git
-# (docs/adr/0021).
+# (docs/adr/0017).
 require_repo_exists "$PREP_REPO" "prep"
 
 if [ -d "$PREP_DIR/.git" ]; then
@@ -1231,7 +1230,7 @@ else
     #
     # Every one of them installs a package and does nothing else. What a package
     # calls the executable it lays down is settled below, in one place for all of
-    # them (docs/adr/0025). Running any of these again changes nothing, which is
+    # them. Running any of these again changes nothing, which is
     # what a step that runs on every bootstrap needs.
     if ! bash -c "$command" </dev/null; then
       # A tool that would not install is reported at the end rather than
@@ -1299,7 +1298,7 @@ if [ "$PROJECT_READY" -eq 1 ] && [ -z "$PROJECT_DIR" ]; then
 fi
 
 # The GitHub login and the git identity both live here, on this branch, and a
-# run that stopped above meets neither (docs/adr/0021). The login is what makes a
+# run that stopped above meets neither (docs/adr/0017). The login is what makes a
 # private repository visible at all, so it comes before the clone and before the
 # question that names the account; the identity comes after it, because the
 # login is what lets that question be offered rather than demanded.
@@ -1347,7 +1346,7 @@ fi
 # What is left
 # ---------------------------------------------------------------------------
 
-# What a finished run says, and in what order (docs/adr/0028).
+# What a finished run says, and in what order.
 #
 # A run has several things to report — where the project is, gaps that would not
 # install, tools it could not name, two logins no report can perform, and the
@@ -1435,7 +1434,7 @@ closing_message() {
   # The one step a script cannot take for anybody (docs/adr/0013 decision 5).
   # Somebody who ran the one-liner is looking at this terminal, not at a page
   # they would have had to find first. The stop in front of the GitHub login says
-  # the same words, because that run ends before reaching here (docs/adr/0028).
+  # the same words, because that run ends before reaching here.
   printf '\n'
   claude_login_note
 

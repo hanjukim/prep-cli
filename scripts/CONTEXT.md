@@ -32,10 +32,10 @@ everything a repository would have needed. Answering is optional, and this is
 the one question in the script whose refusal is an ending rather than a stop —
 Enter closes the run the way a run with nothing to clone already closed. Two
 runs are never asked at all: one that set `PREPARED_REPO` in the environment
-has answered ahead of the question (docs/adr/0015), and one with no terminal
+has answered ahead of the question, and one with no terminal
 has nobody to ask, so it takes the same ending Enter takes — the machine-only
-one, whose next action is a `git clone` neither run needs a terminal for
-(docs/adr/0028). A run that clones ends by printing the two commands that finish
+one, whose next action is a `git clone` neither run needs a terminal for.
+A run that clones ends by printing the two commands that finish
 the job, `cd` into the project and `claude`, because a script cannot move the
 shell that called it. On macOS the brew installer pulls in the Command Line
 Tools, so git arrives with it — and until they arrive `/usr/bin/git` is there
@@ -63,7 +63,7 @@ login fails while describing the wrong problem. **The login is a link on one
 branch only.** prep's own repository stopped needing it when it was published
 (docs/adr/0020), which left it standing ahead of a clone that no longer needed
 it, so it now sits inside the project step, after the repository has been named
-and only when that repository is on github.com (docs/adr/0021). A run that names
+and only when that repository is on github.com (docs/adr/0017). A run that names
 no project meets no login at all, and neither does a project hosted elsewhere.
 Codex is not in the chain — chef names it as a gap and a person
 installs it. So the harness install command lives in two places: the script
@@ -94,7 +94,7 @@ hands out for commits, which is safe to publish and always right for that
 account. Enter takes both, so the run that follows a login needs no typing at
 all. Asking still needs a terminal, so a run without one stops and names the two
 commands instead. A run that names no project never reaches the step at all
-(docs/adr/0021). The second thing is the GitHub login above — sent away for
+(docs/adr/0017). The second thing is the GitHub login above — sent away for
 mid-run on the project branch, where a clone needs it.
 
 **The ending says what this run did, and leaves the machine's standing state to
@@ -112,7 +112,7 @@ first `claude` run authenticates through a browser, which the script cannot do
 for anybody. **The two browser logins are handed over together wherever a run
 ends in front of one**, so somebody opens a browser once: the closing message
 says the Claude Code login, and so does the stop at the GitHub login, which is a
-run that ends before reaching the closing message at all (docs/adr/0028). One
+run that ends before reaching the closing message at all. One
 wording says it in both places — `claude_login_note` — and it names the account
 the login needs, since Claude Code carries a paid plan only. Codex's own login is
 named on the ending because the script never installs Codex, so a run ends with
@@ -128,7 +128,7 @@ the command that reports the rest — and exactly one of them is the thing to do
 next. That one is the **next
 action**: drawn between two rules under a `Next:` headline, with the commands that
 perform it and nothing else, above a `For reference` heading that turns the rest
-into reference (docs/adr/0028). Somebody who reads the first block and stops has
+into reference. Somebody who reads the first block and stops has
 read the thing to do. A run that cloned points at the project it just prepared —
 `cd` and `claude`. A run that stopped at the machine points at getting one —
 `git clone` and `prep setup`, ordinary commands by then, since prep is installed:
@@ -150,12 +150,12 @@ ask about — and the probe runs before any login, where gh has nothing to ask
 with: gh makes no unauthenticated call at all, and answers even a public
 `gh repo view` by telling the caller to log in. So `git ls-remote` asks it, under
 `GIT_TERMINAL_PROMPT=0` so a repository that has stopped answering fails there
-rather than stopping the run at a password prompt (docs/adr/0021). What it guards
+rather than stopping the run at a password prompt. What it guards
 against is a repository that moved or was renamed, which git settles as well as
 gh did.
 
 The script is `scripts/bootstrap.sh` here, served from the GitHub repository the
-one-liner names (docs/adr/0015). It sits beside the contract it reads, so a
+one-liner names (docs/adr/0020). It sits beside the contract it reads, so a
 change to `--json` and the change to its consumer are one commit.
 `scripts/gaps.ts` is what reads that report — the script's own logic rather than
 prep's, run under the bun the chain has just installed, which is what keeps `jq`
@@ -165,7 +165,7 @@ against a private repository comes back 404 for every reader, invited or not, so
 the entry point did not work at all until this was settled (docs/adr/0020). Its
 first commit is a `git archive` of the tree as it stood on the self-hosted
 instance the project was built on, so it carries no history from there
-(docs/adr/0018) — and it is the home rather than a mirror, so a change travels
+— and it is the home rather than a mirror, so a change travels
 by being pushed to it (docs/adr/0019).
 
 **PATH is amended as the chain is built, and written down for the shells that
@@ -223,8 +223,7 @@ before writing a rc got a file their own shell does not open. So it is
 for bash, and `.profile` for anything else. csh and tcsh
 get the POSIX line and no branch of their own: they would need a third syntax and
 a fourth set of files, neither platform starts anybody on one, and a guess
-written into a rc is worse than a line somebody adapts (docs/adr/0024,
-docs/adr/0029).
+written into a rc is worse than a line somebody adapts (docs/adr/0024).
 
 **The one terminal no rc file reaches is the one running the script.** It read
 its rc before any of this existed, so a command named for a person to run
@@ -249,8 +248,8 @@ person is asked to work in that terminal and never sees the closing message, and
 the **next action** on the closing message, where it leads the commands it makes
 findable. The stop at step 9 also names the `curl … | bash` that
 resumes the run, since it is the one handover asking for two commands. Opening a
-new terminal is still what is offered first: it is shorter and needs no paste
-(docs/adr/0024).
+new terminal is offered beside the line: it needs no paste, and a person who
+opens one needs only the commands under it (docs/adr/0024).
 
 **A tool this machine holds is one installed for this machine.** Every install
 is guarded by whether the binary is already there, and on WSL that question has
@@ -258,7 +257,7 @@ a wrong answer available: Windows drives are mounted under `/mnt`, their
 executables are on the Linux PATH, and a Windows npm install of Claude Code
 answers `claude` from there. A real run took one, skipped its own install, and
 ran a Windows Claude Code under the Linux Node the chain had just put on PATH —
-old enough that the marketplace refused 271 of its 278 plugins (docs/adr/0022).
+old enough that the marketplace refused 271 of its 278 plugins.
 So the guard resolves the name and reads the path back, and an executable under
 `/mnt` is not an answer. The rule sits in that one guard rather than at the step
 where it was found, because every link is looked up the same way. What is
@@ -269,11 +268,11 @@ not.
 **A name a package did not leave behind is given in one place.** Debian family
 installs `fd-find` as `fdfind` and `bat` as `batcat`, and everything that
 reaches for either reaches for `fd` and `bat`, so the package is half of what a
-finished machine holds and the name is the other half (docs/adr/0023). The
+finished machine holds and the name is the other half. The
 script already makes the other half for everything it unpacks itself — the last
 line of the tarball install links every binary into `~/.local/bin` — and step 8
-does the same for what apt installed, once, for every renamed tool at once
-(docs/adr/0025). Which names those are is prep's answer and not the script's:
+does the same for what apt installed, once, for every renamed tool at once.
+Which names those are is prep's answer and not the script's:
 `--json` carries the shipped name beside the canonical one, and a reader beside
 the gap reader turns the report into pairs, so no tool name is written in the
 script. The report it reads is the one taken before the installs, because the
@@ -290,7 +289,7 @@ and the login by whether there is one already, running the script again picks up
 where it stopped. What comes back from `--json` is a different kind of thing: a
 machine missing `fd` is an inconvenience, so a gap that will not close is
 collected and printed at the end, and the project still gets set up. **The
-harness's marketplace is a gap too** (docs/adr/0022). The harness is a link
+harness's marketplace is a gap too**. The harness is a link
 because without it nobody reads the guidance `prep setup` seeds; a marketplace
 has no such claim, and it is somebody else's file whose schema moves. A run that
 lost a whole machine to one is what that costs, and it happened. skillshare,

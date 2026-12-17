@@ -40,8 +40,7 @@ type JsonResult = {
    *
    * Emitted because the one reader that acts on it is outside prep: the
    * bootstrap script links the canonical name to what the package actually
-   * installed, and this is what spares it a table of the two names of its own
-   * (docs/adr/0025).
+   * installed, and this is what spares it a table of the two names of its own.
    */
   renamed: string | null;
   guidance: JsonGuidance | null;

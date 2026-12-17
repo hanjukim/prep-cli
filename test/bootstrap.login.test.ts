@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
  * Where the GitHub login falls in the bootstrap script.
  *
  * The login belongs to the clone that needs it, so it lives inside the project
- * step and a run that names no project never meets it (docs/adr/0021). That is
+ * step and a run that names no project never meets it (docs/adr/0017). That is
  * a property of the script's shape rather than of any one function, so it is
  * read off the text: nothing between the first step and the project step may
  * ask GitHub for an account.

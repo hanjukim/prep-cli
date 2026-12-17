@@ -10,9 +10,9 @@ import { readFileSync } from "node:fs";
  * by name and executed, because sourcing the script installs a machine the
  * moment it is read.
  *
- * The rule they are held to is one next action (docs/adr/0028). Whatever else a
- * run prints, exactly one thing is the thing to do next, and it stands apart
- * from the reference under it.
+ * The rule they are held to is one next action (`scripts/CONTEXT.md`).
+ * Whatever else a run prints, exactly one thing is the thing to do next, and it
+ * stands apart from the reference under it.
  */
 const SCRIPT = readFileSync(new URL("../scripts/bootstrap.sh", import.meta.url), "utf8");
 
@@ -215,8 +215,8 @@ describe("gaps that would not install", () => {
 });
 
 // The other list a run leaves behind: a tool this machine installed under
-// somebody else's name, which the script could not link back to its own
-// (docs/adr/0025). Both lists are about this run rather than about what always
+// somebody else's name, which the script could not link back to its own.
+// Both lists are about this run rather than about what always
 // holds, so they sit together at the top of the reference block.
 describe("tools this run could not give their own name", () => {
   const ending = closing({ projectReady: true, links: "  bat (this machine has no batcat)\n" });

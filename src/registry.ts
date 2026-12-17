@@ -172,10 +172,9 @@ const STANDARD: readonly ToolSpec[] = [
  * wanting a signing key, or a download piped into a shell, and neither was
  * worth printing as advice.
  *
- * ADR-0011 replaces both entries with one global package command, which is what
- * closes the asymmetry. Until that lands the two platforms read differently,
- * and the report is what makes that visible — it prints whatever guidance an
- * entry carries and runs none of it (docs/adr/0010).
+ * So the two platforms read differently, and the report is what makes that
+ * visible — it prints whatever guidance an entry carries and runs none of it
+ * (docs/adr/0010).
  *
  * Both install commands were read off the vendors' own install pages, which are
  * the pages to check again if either route moves:

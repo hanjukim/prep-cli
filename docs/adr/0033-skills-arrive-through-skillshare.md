@@ -1,27 +1,19 @@
 # ADR-0033: Skills arrive through skillshare
 
 **Date:** 2026-12-18
-**Status:** Accepted — narrows ADR-0017 decision 7: the bootstrap script
-installs no plugin, and declares the official marketplace alone.
-**Sources:** ADR-0017, ADR-0022; `skillshare init --help` and
+**Sources:** ADR-0017; `skillshare init --help` and
 `skillshare status` at v0.38.6; the v0.38.6 release assets and their
 `checksums.txt`; runs of `skillshare init` against a local bare repository under
 a scratch `HOME` on 2026-12-18
 
 ## Context
 
-ADR-0017 decision 7 had the bootstrap script install the harness's plugins in
-the step that installs Claude Code. One was left: `mattpocock-skills` from the
-official marketplace. That plugin was how the skills this project's loop runs
-on reached a new machine.
-
-The machine this project is worked on no longer takes them that way. Its skills
-live in one git repository that skillshare manages: skillshare keeps the
-repository under `~/.config/skillshare` and links its skills into every harness
-it finds — `~/.claude/skills`, `~/.agents/skills` and the rest. The mattpocock
-skills are some of the skills in that repository. The bootstrap script still
-installs the plugin, so a new machine gets the skills by a route the working
-machine stopped using, and does not get skillshare at all.
+The skills this project's loop runs on have to reach a new machine. On the
+machine this project is worked on, they live in one git repository that
+skillshare manages: skillshare keeps the repository under `~/.config/skillshare`
+and links its skills into every harness it finds — `~/.claude/skills`,
+`~/.agents/skills` and the rest. The mattpocock skills are some of the skills in
+that repository.
 
 skillshare's configuration cannot be carried from one machine to the next.
 `config.yaml` holds absolute paths, and its targets are the harnesses found on
@@ -38,16 +30,16 @@ The repository is somebody's own, and the script cannot know it.
 **The bootstrap script installs skillshare in step 6, and initialises it only
 from a repository the run was given.**
 
-1. **The plugin line leaves step 6.** `claude plugin install
-   mattpocock-skills@claude-plugins-official` is gone. `claude plugin
-   marketplace add anthropics/claude-plugins-official` stays, because `prep
-   setup` names language server plugins from that marketplace with a `claude
-   plugin install` that finds nothing until it is declared. It stays a gap
-   (ADR-0022).
+1. **Step 6 declares the official marketplace and installs no plugin.**
+   `claude plugin marketplace add anthropics/claude-plugins-official` runs,
+   because `prep setup` names language server plugins from that marketplace
+   with a `claude plugin install` that finds nothing until it is declared. It is
+   a gap: a marketplace is somebody else's file and its schema moves, and a run
+   that loses the whole machine to one is the wrong trade.
 2. **skillshare is installed the way gh is.** macOS takes `brew install
    skillshare`. Linux takes a pinned release, `SKILLSHARE_VERSION`, checked
    against the `checksums.txt` published beside it and unpacked by
-   `install_tarball`, which now takes the directory inside the tarball that holds
+   `install_tarball`, which takes the directory inside the tarball that holds
    the binaries, because skillshare's sit at the top and Node's and gh's under a
    release directory. A failure stops the run, as it does for gh.
 3. **`SKILLSHARE_REPO` names the repository, and nothing asks for it.** A run
@@ -72,7 +64,7 @@ from a repository the run was given.**
 
 - **The script should give a new machine what the working one has.** The
   working machine has skillshare, and a new one should get it too. A route the
-  working machine stopped using is a difference between machines that nobody
+  working machine does not use is a difference between machines that nobody
   chose.
 - **An environment variable, not a question.** Step 9 asks for the project
   because the project is what the run is for. The skills repository is a
@@ -80,21 +72,32 @@ from a repository the run was given.**
   machine may not hold yet, and a run without it still ends with a working
   machine. A question would add a second prompt to every run. The variable
   gives the same answer to anyone who wants the step done.
-- **The install stops the run and the init does not.** ADR-0022 made plugins
-  gaps because a marketplace is somebody else's file and its schema moves.
-  skillshare's binary is not that: it is a pinned release checked against its
-  own checksums, the same as gh, so it gets the same handling as gh. The init
+- **The install stops the run and the init does not.** A marketplace is a gap
+  because it is somebody else's file and its schema moves; a real run once lost
+  a machine to one. skillshare's binary is not that: it is a pinned release
+  checked against its own checksums, the same as gh, so it gets the same
+  handling as gh. The init
   talks to somebody's repository over their credentials, and that is the part
   that can fail for reasons outside the run.
 - **`--git-root root` is the working machine's scope.** The repository that
   machine pushes holds `skills/`, `agents/` and `extras/` at its root, so a new
   machine is initialised at the same scope. skillshare's default, `skills`,
   versions the skills alone.
-- **Decision 6 held before this record, in records about a tool that has
-  since left.** Those records were deleted (`CONTRIBUTING.md`), and what in
-  them still holds is written here, beside the skills it is about. One home
-  for the judgement line keeps every session from deciding again, and
-  differently, which side a job belongs to.
+- **Decision 6 lives beside the skills it is about.** One home for the
+  judgement line keeps every session from deciding again, and differently,
+  which side a job belongs to.
+
+## Considered Options
+
+- **The `mattpocock-skills` plugin, installed in step 6.** `claude plugin
+  install mattpocock-skills@claude-plugins-official` carried the skills to a
+  new machine. Dropped because the working machine no longer takes skills that
+  way, so a new machine got them by a different route and did not get
+  skillshare at all.
+- **Seeding the first `claude` session with a `/plugin install` prompt.**
+  Rejected because that first run is the login: the prompt would arrive before
+  the person is authenticated, and a session command is not a prompt in the
+  first place.
 
 ## Consequences
 
@@ -104,9 +107,9 @@ from a repository the run was given.**
 - `config.yaml` is not in the repository at root scope: skillshare ignores it.
   The extras, plugins, hooks and MCP entries it lists are set up again on each
   machine. That is skillshare's design and outside this script.
-- A machine bootstrapped before this record keeps the `mattpocock-skills`
-  plugin. `claude plugin uninstall mattpocock-skills@claude-plugins-official`
-  takes it off.
+- A machine that has the `mattpocock-skills` plugin keeps it, since the script
+  never uninstalls. `claude plugin uninstall
+  mattpocock-skills@claude-plugins-official` takes it off.
 - Verified against skillshare v0.38.6 under a scratch `HOME`. With no
   `SKILLSHARE_REPO`, the step ran no init and the ending printed the command.
   With one, it pulled the repository's skills and synced them to

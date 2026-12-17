@@ -30,7 +30,7 @@ export type PlatformSpec = {
    * beside this installs the package and says nothing about a name.
    *
    * What turns the two names into a name that answers is one step of the
-   * bootstrap script, over every renamed tool at once (docs/adr/0025). This is
+   * bootstrap script, over every renamed tool at once. This is
    * the fact that step reads, which is why it is carried out to `--json` rather
    * than spent inside a command.
    */
@@ -230,8 +230,9 @@ export type CheckResult = {
    * not `binary`. null everywhere else, which is almost everywhere.
    *
    * Carried through so a reader outside prep can pair the name a machine owes
-   * with the one it actually holds, without a table of the two names of its own
-   * (docs/adr/0025). It says nothing about `status`: the canonical name is what
+   * with the one it actually holds, without a table of the two names of its
+   * own.
+   * It says nothing about `status`: the canonical name is what
    * was asked for, and what was asked for is what the status answers.
    */
   renamed: string | null;
@@ -399,10 +400,9 @@ export type ChefProject = {
  * with either is the same: write the whole file where none stands, and leave any
  * file that does stand exactly as it is.
  *
- * - agents-md: the guidance itself, seeded as a shape. prep stays out of the
- *   contents — what language a project is written in is the harness's answer to
- *   give, and a file prep had filled in would read as settled when nobody had
- *   settled it (docs/adr/0005).
+ * - agents-md: the guidance itself, seeded with the one answer prep owns: a
+ *   filled-in `## Language` section, and no heading for what differs per
+ *   project (docs/adr/0008).
  * - claude-md: one line, `@AGENTS.md`. Claude Code reads CLAUDE.md and not
  *   AGENTS.md, so without it a project whose guidance sits in AGENTS.md is a
  *   project Claude starts blind in. It carries the import and nothing else: the

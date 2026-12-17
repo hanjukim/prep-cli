@@ -280,7 +280,7 @@ describe("human report content", () => {
 
   // A person reads this line to paste it (docs/adr/0010), so it is the install
   // command for the package and nothing more. The name the package ships is
-  // settled by the bootstrap script, off the same report (docs/adr/0025).
+  // settled by the bootstrap script, off the same report.
   test("the line printed for a renamed binary is a command a person can paste", () => {
     const output = render("linux", { ...APT, batcat: "/usr/bin/batcat" });
     expect(output).toContain("sudo apt install -y bat");

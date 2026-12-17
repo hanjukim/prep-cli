@@ -42,16 +42,15 @@ the project is still owed.
 work, the mise somebody does before service, and **pass** is the shelf a finished
 plate goes on for someone else to pick up — which is what makes that entry
 readable at all. A chef is the person who knows the whole kitchen and can say
-what is missing before service, which is this subcommand's job (docs/adr/0029).
+what is missing before service, which is this subcommand's job (docs/adr/0027).
 
-It was called `doctor` until then. That name said somebody visits a sick machine
-and says what is wrong, and it stopped describing the job once the subcommand
-read a project it was handed, held the **handoff**, and counted what was still on
-the pass. **Records written before the rename keep saying `doctor`** — a record is
-not edited into agreement with a later one (`CONTRIBUTING.md`), and three carry
-the old name in their file name. Read them as this entry, and expect no `doctor`
-in anything that runs: the old spelling was removed rather than kept working, so
-`prep doctor` is refused like any other unknown word.
+It was first called `doctor`. That name said somebody visits a sick machine and
+says what is wrong, and it stopped describing the job once the subcommand read a
+project it was handed, held the **handoff**, and counted what was still on the
+pass. **The old name is gone from everything that runs and from the records** —
+a record names it only under Considered Options, as the name that was dropped.
+The old spelling was removed rather than kept working, so `prep doctor` is
+refused like any other unknown word.
 
 **It never guesses which project it is in.** With no argument it reads the
 machine and nothing else. A path is a person naming the project, and detection
@@ -93,8 +92,8 @@ The one-line `CLAUDE.md` that imports the guidance file: `@AGENTS.md`, in the
 form the vendor's own documentation gives. Claude Code reads `CLAUDE.md` and
 does not read `AGENTS.md`, so a project whose guidance sits in `AGENTS.md` is a
 project Claude starts blind in. The guidance lives in one file and the pointer
-only says where. A `CLAUDE.md` that already stands is left as it is, unread
-(docs/adr/0007). It is written whichever harness the machine holds: a project is
+only says where. A `CLAUDE.md` that already stands is left as it is, unread.
+It is written whichever harness the machine holds: a project is
 handed to more machines than the one it was set up on, and the line costs
 nothing where Claude Code never reads it. Because this file comes into existence,
 `AGENTS.md` leads the handoff check's candidate order — naming a one-line
@@ -112,10 +111,7 @@ issue tracker and the domain docs differ per project, so the seed does not even
 open a heading for them — an empty heading leaves a blank in the very place
 the handoff check reads for an answer. A guidance file that already stands,
 even an empty one, is left untouched and named instead. Writing where nothing
-stood takes nothing away from anybody, so no approval is asked. The artifact
-type still carries an older comment calling the seed a shape prep stays out of
-(docs/adr/0005); what prep writes today carries the language rule, and ADR-0008
-is the one in force.
+stood takes nothing away from anybody, so no approval is asked.
 _Avoid_: template, scaffold
 
 **plugin recommendation**:
@@ -133,8 +129,8 @@ layer nothing happens at all, and the plugin-only case is the quiet one: the
 configuration reads as complete while nothing loads, which is why the report
 gives it the most room.
 
-The table of which type wants which plugin is static, the same as the registry
-(docs/adr/0002): `typescript-lsp` for node, `pyright-lsp` for python, both from
+The table of which type wants which plugin is static, the same as the registry:
+`typescript-lsp` for node, `pyright-lsp` for python, both from
 `claude-plugins-official`. It is also where the **type marker** lives, since a
 recommendation is the only thing the type decides. A polyglot project gets both;
 a project with no recognised type gets none. Codex is out of scope — it has no
@@ -186,7 +182,7 @@ still owed, chef says what this project owes (docs/adr/0027). chef reports
 them only for a project it was given a path to.
 
 There is one exception. With no guidance file at all, prep writes `AGENTS.md` as
-a **seed** (docs/adr/0005). The seed fills the Language section in, so that item
+a **seed**. The seed fills the Language section in, so that item
 reads ready, and the report still points at the harness for the other two
 (docs/adr/0008). Neither of those two is seeded: naming the tracker is most of
 the tracker document, and the domain document is boilerplate the harness copies
@@ -323,15 +319,14 @@ not read it.
 The canonical name is what counts. It is what a person types, what an alias
 expands to and what a repository's own scripts call, so the check asks for `bat`
 on every platform, and a machine answering only to `batcat` is a gap like any
-other — reported as one in the human report and in `--json` alike
-(docs/adr/0023).
+other — reported as one in the human report and in `--json` alike.
 
 The package is half of what a finished machine holds and the name is the other
 half, and the two halves are closed by two different things. The guidance is the
 install command for the package and says nothing about a name, because guidance
 is a command a person can paste. The name is made by one step of the bootstrap
 script, over every renamed tool at once, in `~/.local/bin` — a directory that is
-the script's and not the table's (docs/adr/0025). What the table owes that step
+the script's and not the table's. What the table owes that step
 is the shipped name, which is why `--json` carries it beside the canonical one:
 a reader outside prep pairs the two without a table of its own. prep creates
 neither half (docs/adr/0010).
