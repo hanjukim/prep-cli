@@ -1,18 +1,19 @@
 import { describe, expect, test } from "bun:test";
 
 import { type RunDeps, type RunResult, run as runCli } from "../src/cli.ts";
-import type { CompareFn, MainComparison, WhichFn } from "../src/types.ts";
+import type { CompareFn, UpstreamComparison, WhichFn } from "../src/types.ts";
 
 /**
- * Human-mode `prep chef` asks GitHub how prep's clone stands against main, and
- * ends with the update notice, one line on stderr, when main has commits the
+ * Human-mode `prep chef` asks GitHub how prep's clone stands against its
+ * upstream, the branch `prep upgrade`'s `git pull` fast-forwards from, and ends
+ * with the update notice, one line on stderr, when the upstream has commits the
  * clone lacks. The question arrives as a dependency, so no test here reaches
  * GitHub.
  */
 const FOUND_ALL: WhichFn = (binary) => `/usr/bin/${binary}`;
 
 /** A question that answers `answer`, and counts how often it was asked. */
-function answering(answer: () => Promise<MainComparison>) {
+function answering(answer: () => Promise<UpstreamComparison>) {
   let asked = 0;
   const compare: CompareFn = () => {
     asked += 1;
@@ -25,15 +26,22 @@ function run(argv: readonly string[], compare: CompareFn, deps: RunDeps = {}): P
   return runCli(argv, { platformName: "darwin", which: FOUND_ALL, check: () => true, compare, ...deps });
 }
 
-const behind = (count: number) => async (): Promise<MainComparison> => ({ status: "behind", behindBy: count });
-const identical = async (): Promise<MainComparison> => ({ status: "identical" });
+const behind =
+  (count: number, upstream = "origin/main") =>
+  async (): Promise<UpstreamComparison> => ({ status: "behind", behindBy: count, upstream });
+const identical = async (): Promise<UpstreamComparison> => ({ status: "identical" });
 
-describe("when main has commits the clone lacks", () => {
+describe("when the upstream has commits the clone lacks", () => {
   test("one line on stderr names how many and says to run prep upgrade", async () => {
     const result = await run(["chef"], answering(behind(3)).compare);
     expect(result.stderr).toMatchSnapshot();
     expect(result.stderr).toContain("3 commits");
     expect(result.stderr).toContain("prep upgrade");
+  });
+
+  test("the line names the upstream as git does, remote and branch", async () => {
+    const result = await run(["chef"], answering(behind(2, "mirror/release")).compare);
+    expect(result.stderr).toContain("behind mirror/release.");
   });
 
   test("one commit is named in the singular", async () => {
@@ -54,18 +62,18 @@ describe("when main has commits the clone lacks", () => {
 });
 
 describe.each([
-  ["the clone is main", identical],
-  ["the clone is ahead of main", async (): Promise<MainComparison> => ({ status: "ahead" })],
-  ["the clone has diverged from main", async (): Promise<MainComparison> => ({ status: "diverged" })],
-  ["the question fails", async (): Promise<MainComparison> => Promise.reject(new Error("GitHub answered 403"))],
+  ["the clone is its upstream", identical],
+  ["the clone is ahead of its upstream", async (): Promise<UpstreamComparison> => ({ status: "ahead" })],
+  ["the clone has diverged from its upstream", async (): Promise<UpstreamComparison> => ({ status: "diverged" })],
+  ["the question fails", async (): Promise<UpstreamComparison> => Promise.reject(new Error("GitHub answered 403"))],
   [
     "the question times out",
-    async (): Promise<MainComparison> => Promise.reject(new DOMException("The operation timed out.", "TimeoutError")),
+    async (): Promise<UpstreamComparison> => Promise.reject(new DOMException("The operation timed out.", "TimeoutError")),
   ],
   [
     "the question throws before it is asked",
-    (): Promise<MainComparison> => {
-      throw new Error("no local commit");
+    (): Promise<UpstreamComparison> => {
+      throw new Error("prep's clone has no upstream on GitHub");
     },
   ],
 ])("when %s", (_, answer) => {

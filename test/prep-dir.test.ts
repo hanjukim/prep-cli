@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
-import { readHead } from "../src/prep-dir.ts";
+import { readHead, readUpstream } from "../src/prep-dir.ts";
 
 /**
- * The commit prep's clone has checked out, read from the files git keeps under
- * `.git` and nothing else. The files arrive as a table of path to contents, so
+ * The commit prep's clone has checked out, and the upstream `git pull` would
+ * fast-forward it from, read from the files git keeps under `.git` and nothing
+ * else. The files arrive as a table of path to contents, so
  * no test here reads the disk; a path the table lacks reads as no file, which
  * is also what a directory reads as.
  */
@@ -83,5 +84,139 @@ describe("no commit to name", () => {
     ],
   ])("%s", (_, table: Record<string, string>) => {
     expect(readHead("/p", files(table))).toBeNull();
+  });
+});
+
+/** A clone on `main` tracking `origin`, with `url` as origin's URL. */
+function tracking(url: string, config = ""): Record<string, string> {
+  return {
+    "/p/.git/HEAD": "ref: refs/heads/main\n",
+    "/p/.git/refs/heads/main": `${SHA}\n`,
+    "/p/.git/config": [
+      "[core]",
+      "\tbare = false",
+      `[remote "origin"]`,
+      `\turl = ${url}`,
+      "\tfetch = +refs/heads/*:refs/remotes/origin/*",
+      `[branch "main"]`,
+      "\tremote = origin",
+      "\tmerge = refs/heads/main",
+      config,
+    ].join("\n"),
+  };
+}
+
+describe("the upstream git pull fast-forwards from", () => {
+  test("a clone on main tracking origin names origin's repository, main and HEAD", () => {
+    const read = files(tracking("https://github.com/hanjukim/prep-cli.git"));
+    expect(readUpstream("/p", read)).toEqual({
+      remote: "origin",
+      owner: "hanjukim",
+      repo: "prep-cli",
+      branch: "main",
+      head: SHA,
+    });
+  });
+
+  test("a worktree's branch and config are read from the common directory", () => {
+    const read = files({
+      "/w/.git": "gitdir: /r/.git/worktrees/w\n",
+      "/r/.git/worktrees/w/HEAD": "ref: refs/heads/topic\n",
+      "/r/.git/worktrees/w/commondir": "../..\n",
+      "/r/.git/refs/heads/topic": `${SHA}\n`,
+      "/r/.git/config": [
+        `[remote "origin"]`,
+        "\turl = git@github.com:hanjukim/prep-cli.git",
+        `[branch "topic"]`,
+        "\tremote = origin",
+        "\tmerge = refs/heads/topic",
+      ].join("\n"),
+    });
+    expect(readUpstream("/w", read)).toEqual({
+      remote: "origin",
+      owner: "hanjukim",
+      repo: "prep-cli",
+      branch: "topic",
+      head: SHA,
+    });
+  });
+
+  test("a fork's owner and repository come from its URL", () => {
+    const upstream = readUpstream("/p", files(tracking("https://github.com/someone/prep-fork.git")));
+    expect(upstream).toMatchObject({ owner: "someone", repo: "prep-fork" });
+  });
+
+  test.each([
+    "https://github.com/o/r.git",
+    "https://github.com/o/r",
+    "https://github.com/o/r/",
+    "git@github.com:o/r.git",
+    "git@github.com:o/r",
+    "ssh://git@github.com/o/r.git",
+    "ssh://git@github.com/o/r/",
+  ])("%s names o/r", (url) => {
+    expect(readUpstream("/p", files(tracking(url)))).toMatchObject({ owner: "o", repo: "r" });
+  });
+
+  test("a branch tracking another remote's branch names that remote and that branch", () => {
+    const read = files({
+      "/p/.git/HEAD": "ref: refs/heads/stable\n",
+      "/p/.git/refs/heads/stable": `${SHA}\n`,
+      "/p/.git/config": [
+        `[remote "origin"]`,
+        "\turl = https://github.com/hanjukim/prep-cli.git",
+        `[remote "mirror"]`,
+        "\turl = https://github.com/someone/prep-mirror.git",
+        `[branch "stable"]`,
+        "\tremote = mirror",
+        "\tmerge = refs/heads/release",
+      ].join("\n"),
+    });
+    expect(readUpstream("/p", read)).toEqual({
+      remote: "mirror",
+      owner: "someone",
+      repo: "prep-mirror",
+      branch: "release",
+      head: SHA,
+    });
+  });
+
+  test("section and key names ignore case and spacing, and a subsection name keeps its own", () => {
+    const read = files({
+      "/p/.git/HEAD": "ref: refs/heads/Topic\n",
+      "/p/.git/refs/heads/Topic": `${SHA}\n`,
+      "/p/.git/config": [
+        "# a comment",
+        `[Remote "origin"]`,
+        "URL=https://github.com/o/r.git",
+        `[branch "topic"]`,
+        "\tremote = elsewhere",
+        `  [BRANCH  "Topic"]  `,
+        "  Remote  =  origin  ",
+        "\tMerge\t=\trefs/heads/Topic",
+      ].join("\n"),
+    });
+    expect(readUpstream("/p", read)).toEqual({ remote: "origin", owner: "o", repo: "r", branch: "Topic", head: SHA });
+  });
+});
+
+describe("no upstream on GitHub to ask about", () => {
+  test.each([
+    ["a detached HEAD", { ...tracking("https://github.com/o/r.git"), "/p/.git/HEAD": `${SHA}\n` }],
+    [
+      "a branch with no upstream",
+      { ...tracking("https://github.com/o/r.git"), "/p/.git/HEAD": "ref: refs/heads/topic\n" },
+    ],
+    ["a branch with no commit yet", { ...tracking("https://github.com/o/r.git"), "/p/.git/refs/heads/main": "" }],
+    ["no config", { "/p/.git/HEAD": "ref: refs/heads/main\n", "/p/.git/refs/heads/main": `${SHA}\n` }],
+    ["a remote not on GitHub", tracking("https://gitlab.com/o/r.git")],
+    ["a GitHub Enterprise host", tracking("https://github.example.com/o/r.git")],
+    ["a remote that is a local path", tracking("/srv/git/prep-cli.git")],
+    ["a URL with more path than owner and repository", tracking("https://github.com/o/r/tree/main")],
+    ["a remote with no URL", tracking("https://github.com/o/r.git", `[branch "main"]\n\tremote = gone`)],
+    ["an upstream that is a local branch", tracking("https://github.com/o/r.git", `[branch "main"]\n\tremote = .`)],
+    ["a merge that is not a branch", tracking("https://github.com/o/r.git", `[branch "main"]\n\tmerge = v1.0`)],
+  ])("%s", (_, table: Record<string, string>) => {
+    expect(readUpstream("/p", files(table))).toBeNull();
   });
 });
