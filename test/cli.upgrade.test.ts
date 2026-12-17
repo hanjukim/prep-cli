@@ -127,27 +127,33 @@ describe("arguments", () => {
   });
 });
 
-// The bootstrap script's prep step runs these same commands: git with -C, and
-// bun's two in one subshell that changes into the clone. The day one side
-// changes and the other does not, a person who updates with upgrade gets a
-// different prep from one who re-runs the one-liner.
-describe("the commands the bootstrap script's prep step runs", () => {
+/**
+ * Every command the bootstrap script's prep step runs in `$PREP_DIR`, in script
+ * order, as typed in the clone: git's with `-C "$PREP_DIR"`, and each command
+ * of the subshell that changes into it. The clone, the existence check and the
+ * echo run elsewhere or run nothing, so no pattern here reads them.
+ */
+function commandsInPrepDir(prepStep: string): string[] {
+  return prepStep.split("\n").flatMap((line) => {
+    const git = line.match(/^\s*git -C "\$PREP_DIR" (.+)$/);
+    if (git) return [`git ${git[1]}`];
+    const subshell = line.match(/^\s*\(cd "\$PREP_DIR" && (.+)\)$/);
+    if (subshell) return subshell[1]!.split(" && ");
+    return [];
+  });
+}
+
+// The day one side gains, loses or reorders a command and the other does not,
+// a person who updates with upgrade gets a different prep from one who re-runs
+// the one-liner.
+describe("the commands the bootstrap script's prep step runs in $PREP_DIR", () => {
   const script = readFileSync(new URL("../scripts/bootstrap.sh", import.meta.url), "utf8");
   const prepStep = script.match(/^# \d+\. prep$[\s\S]*?^# \d+\./m)?.[0] ?? "";
 
-  test("are the ones upgrade runs, with the clone as $PREP_DIR", async () => {
+  test("are the ones upgrade runs in the clone, in the same order", async () => {
     const prep = prepAt("/opt/prep-cli");
     await run(["upgrade"], prep.deps);
-    const commands = prep.ran.map((entry) => entry.command);
-    const git = commands.filter((command) => command.startsWith("git "));
-    const bun = commands.filter((command) => command.startsWith("bun "));
-    expect(commands).toHaveLength(3);
-    expect(git.length + bun.length).toBe(commands.length);
-
     expect(prepStep).not.toBe("");
-    for (const command of git) {
-      expect(prepStep).toContain(command.replace(/^git /, 'git -C "$PREP_DIR" '));
-    }
-    expect(prepStep).toContain(`(cd "$PREP_DIR" && ${bun.join(" && ")})`);
+    expect(prep.ran.map((entry) => entry.command)).toEqual(commandsInPrepDir(prepStep));
   });
 });
