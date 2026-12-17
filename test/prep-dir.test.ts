@@ -154,8 +154,16 @@ describe("the upstream git pull fast-forwards from", () => {
     "git@github.com:o/r",
     "ssh://git@github.com/o/r.git",
     "ssh://git@github.com/o/r/",
+    "ssh://git@github.com:22/o/r.git",
+    "https://user@github.com/o/r.git",
+    "https://x-access-token:TOKEN@github.com/o/r",
   ])("%s names o/r", (url) => {
     expect(readUpstream("/p", files(tracking(url)))).toMatchObject({ owner: "o", repo: "r" });
+  });
+
+  test("a URL's user and token stay out of what the reader gives", () => {
+    const upstream = readUpstream("/p", files(tracking("https://x-access-token:TOKEN@github.com/o/r.git")));
+    expect(upstream).toEqual({ remote: "origin", owner: "o", repo: "r", branch: "main", head: SHA });
   });
 
   test("a branch tracking another remote's branch names that remote and that branch", () => {
@@ -228,6 +236,8 @@ describe("no upstream on GitHub to ask about", () => {
     ["a first URL not on GitHub, before one that is", tracking(["https://gitlab.com/o/r", "https://github.com/o/r"])],
     ["an empty url after the last URL, which clears them all", tracking(["https://github.com/o/r", ""])],
     ["a GitHub Enterprise host", tracking("https://github.example.com/o/r.git")],
+    ["a user on another host", tracking("https://user@gitlab.com/o/r.git")],
+    ["a user named like GitHub on another host", tracking("https://github.com@example.com/o/r.git")],
     ["a remote that is a local path", tracking("/srv/git/prep-cli.git")],
     ["a URL with more path than owner and repository", tracking("https://github.com/o/r/tree/main")],
     ["a remote with no URL", tracking("https://github.com/o/r.git", `[branch "main"]\n\tremote = gone`)],
