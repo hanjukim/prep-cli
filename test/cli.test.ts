@@ -279,15 +279,16 @@ describe("chef reads the machine alone", () => {
     expect(result.stdout).toContain("Pass (4)");
   });
 
-  test("the pass checks are the only processes any source file starts", () => {
-    // pass.ts's fixed read-only questions are what answers the **pass** items — a
-    // second file spawning is a boundary broken, not a feature added.
+  test("the pass checks and upgrade's commands are the only processes any source file starts", () => {
+    // pass.ts asks the fixed read-only questions that answer the **pass** items,
+    // and upgrade-runner.ts runs the commands that update prep's own clone. A
+    // third file spawning is a boundary broken, not a feature added.
     const started: string[] = [];
     for (const relative of new Bun.Glob("**/*.ts").scanSync("src")) {
       const source = readFileSync(`src/${relative}`, "utf8");
       if (/Bun\.spawn|child_process|execSync/.test(source)) started.push(relative);
     }
-    expect(started).toEqual(["pass.ts"]);
+    expect(started.toSorted()).toEqual(["pass.ts", "upgrade-runner.ts"]);
   });
 });
 

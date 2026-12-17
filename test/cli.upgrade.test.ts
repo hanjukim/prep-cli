@@ -1,55 +1,87 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-import { type RunDeps, run } from "../src/cli.ts";
+import { type RunDeps, type RunResult, run } from "../src/cli.ts";
 
 /**
- * `prep upgrade` prints the lines that update prep's own clone and runs none of
- * them. Where prep runs from is handed in, the way `which` is, so these tests
- * read nothing but the two published files they hold the output to.
+ * `prep upgrade` runs, in prep's own clone, the commands the bootstrap script's
+ * prep step runs. Where prep lives and how a command is run are handed in, the
+ * way `which` is, so no test here starts git or bun or reads the clone.
  */
-function at(path: string, isClone = true): RunDeps {
-  return { prepDir: () => ({ path, isClone }) };
+type Ran = { command: string; cwd: string };
+
+/**
+ * A prep at `path`, whose commands exit 0 unless `exits` names them. `ran`
+ * records each command as typed, with the directory it ran in.
+ */
+function prepAt(path: string, options: { isClone?: boolean; exits?: Record<string, number> } = {}) {
+  const ran: Ran[] = [];
+  const deps: RunDeps = {
+    prepDir: () => ({ path, isClone: options.isClone ?? true }),
+    step: async (argv, cwd) => {
+      const command = argv.join(" ");
+      ran.push({ command, cwd });
+      return options.exits?.[command] ?? 0;
+    },
+  };
+  return { deps, ran };
 }
 
-/** The printed lines that update prep, as a person would paste them. */
-function updateLines(stdout: string): string[] {
-  return stdout
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line.startsWith("git ") || line.startsWith("(cd "));
+const UPDATE = ["git pull --ff-only", "bun install --frozen-lockfile", "bun link"];
+
+function refusedWithUsage(result: RunResult) {
+  expect(result.exitCode).toBe(2);
+  expect(result.stdout).toBe("");
+  expect(result.stderr).toContain("Usage:");
 }
 
 describe("in a clone", () => {
-  test("prints the update lines and exits 0", async () => {
-    const result = await run(["upgrade"], at("/opt/prep-cli"));
+  test("runs the update commands in order, in the clone", async () => {
+    const prep = prepAt("/opt/prep-cli");
+    await run(["upgrade"], prep.deps);
+    expect(prep.ran).toEqual(UPDATE.map((command) => ({ command, cwd: "/opt/prep-cli" })));
+  });
+
+  test("names prep chef as the next action and exits 0", async () => {
+    const result = await run(["upgrade"], prepAt("/opt/prep-cli").deps);
     expect(result.exitCode).toBe(0);
     expect(result.stderr).toBe("");
     expect(result.stdout).toMatchSnapshot();
   });
+});
 
-  test("a plain path is printed bare", async () => {
-    const result = await run(["upgrade"], at("/home/me/.prep-cli"));
-    expect(updateLines(result.stdout)).toEqual([
-      "git -C /home/me/.prep-cli pull --ff-only",
-      "(cd /home/me/.prep-cli && bun install --frozen-lockfile && bun link)",
-    ]);
+describe.each(UPDATE)("when %s fails", (failing) => {
+  const after = UPDATE.slice(UPDATE.indexOf(failing) + 1);
+
+  test("nothing after it runs", async () => {
+    const prep = prepAt("/opt/prep-cli", { exits: { [failing]: 1 } });
+    await run(["upgrade"], prep.deps);
+    const commands = prep.ran.map((entry) => entry.command);
+    expect(commands.at(-1)).toBe(failing);
+    for (const command of after) expect(commands).not.toContain(command);
   });
 
-  // A space would split the word, `$` would expand, and `'` would end a quote
-  // that is not escaped, so each must reach the shell as the path's own text.
-  test("a path a shell would read differently is single-quoted", async () => {
-    const result = await run(["upgrade"], at("/x/it's a $clone"));
-    expect(updateLines(result.stdout)).toEqual([
-      "git -C '/x/it'\\''s a $clone' pull --ff-only",
-      "(cd '/x/it'\\''s a $clone' && bun install --frozen-lockfile && bun link)",
-    ]);
+  test("it is named on stderr, and upgrade exits 2", async () => {
+    const result = await run(["upgrade"], prepAt("/opt/prep-cli", { exits: { [failing]: 128 } }).deps);
+    expect(result.exitCode).toBe(2);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain(failing);
   });
 });
 
+test("a failed command is named in the wording the snapshot holds", async () => {
+  const result = await run(
+    ["upgrade"],
+    prepAt("/opt/prep-cli", { exits: { "bun install --frozen-lockfile": 1 } }).deps,
+  );
+  expect(result.stderr).toMatchSnapshot();
+});
+
 describe("outside a clone", () => {
-  test("hands over no lines and exits 2", async () => {
-    const result = await run(["upgrade"], at("/opt/prep-cli", false));
+  test("runs nothing and exits 2", async () => {
+    const prep = prepAt("/opt/prep-cli", { isClone: false });
+    const result = await run(["upgrade"], prep.deps);
+    expect(prep.ran).toEqual([]);
     expect(result.exitCode).toBe(2);
     expect(result.stdout).toBe("");
     expect(result.stderr).toMatchSnapshot();
@@ -59,25 +91,24 @@ describe("outside a clone", () => {
     const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
     const oneLiner = readme.match(/^curl .*bootstrap\.sh \| bash$/m)?.[0];
     expect(oneLiner).toBeDefined();
-    const result = await run(["upgrade"], at("/opt/prep-cli", false));
+    const result = await run(["upgrade"], prepAt("/opt/prep-cli", { isClone: false }).deps);
     expect(result.stderr).toContain(oneLiner!);
   });
 });
 
 describe("arguments", () => {
-  test("--json is refused with the usage text", async () => {
-    const result = await run(["upgrade", "--json"], at("/opt/prep-cli"));
-    expect(result.exitCode).toBe(2);
-    expect(result.stdout).toBe("");
-    expect(result.stderr).toContain("Usage:");
+  test("--json is refused with the usage text, and nothing runs", async () => {
+    const prep = prepAt("/opt/prep-cli");
+    refusedWithUsage(await run(["upgrade", "--json"], prep.deps));
+    expect(prep.ran).toEqual([]);
   });
 
-  test("an operand is refused with the usage text", async () => {
-    const result = await run(["upgrade", "somewhere"], at("/opt/prep-cli"));
-    expect(result.exitCode).toBe(2);
-    expect(result.stdout).toBe("");
+  test("an operand is refused with the usage text, and nothing runs", async () => {
+    const prep = prepAt("/opt/prep-cli");
+    const result = await run(["upgrade", "somewhere"], prep.deps);
+    refusedWithUsage(result);
     expect(result.stderr).toContain("somewhere");
-    expect(result.stderr).toContain("Usage:");
+    expect(prep.ran).toEqual([]);
   });
 
   test("--help names upgrade", async () => {
@@ -85,19 +116,27 @@ describe("arguments", () => {
   });
 });
 
-// The bootstrap script's prep step runs these same two lines. The day one of
-// them changes and the other does not, a person who updates with upgrade gets a
+// The bootstrap script's prep step runs these same commands: git with -C, and
+// bun's two in one subshell that changes into the clone. The day one side
+// changes and the other does not, a person who updates with upgrade gets a
 // different prep from one who re-runs the one-liner.
-describe("the lines the bootstrap script's prep step runs", () => {
+describe("the commands the bootstrap script's prep step runs", () => {
   const script = readFileSync(new URL("../scripts/bootstrap.sh", import.meta.url), "utf8");
   const prepStep = script.match(/^# \d+\. prep$[\s\S]*?^# \d+\./m)?.[0] ?? "";
 
-  test("are the ones upgrade prints, with the clone as $PREP_DIR", async () => {
-    const lines = updateLines((await run(["upgrade"], at("/opt/prep-cli"))).stdout);
-    expect(lines).toHaveLength(2);
+  test("are the ones upgrade runs, with the clone as $PREP_DIR", async () => {
+    const prep = prepAt("/opt/prep-cli");
+    await run(["upgrade"], prep.deps);
+    const commands = prep.ran.map((entry) => entry.command);
+    const git = commands.filter((command) => command.startsWith("git "));
+    const bun = commands.filter((command) => command.startsWith("bun "));
+    expect(commands).toHaveLength(3);
+    expect(git.length + bun.length).toBe(commands.length);
+
     expect(prepStep).not.toBe("");
-    for (const line of lines) {
-      expect(prepStep).toContain(line.replaceAll("/opt/prep-cli", '"$PREP_DIR"'));
+    for (const command of git) {
+      expect(prepStep).toContain(command.replace(/^git /, 'git -C "$PREP_DIR" '));
     }
+    expect(prepStep).toContain(`(cd "$PREP_DIR" && ${bun.join(" && ")})`);
   });
 });
