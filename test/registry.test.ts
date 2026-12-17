@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { all, harnesses } from "../src/registry.ts";
-import type { Platform, ToolSpec } from "../src/types.ts";
+import type { HarnessId, Platform, ToolSpec } from "../src/types.ts";
 
 const PLATFORMS: Platform[] = ["darwin", "linux"];
 
@@ -81,21 +81,18 @@ describe("registry", () => {
     }
   });
 
-  test("a harness is installed on macOS through a brew cask", () => {
-    const byId = new Map(all().map((spec) => [spec.id, spec]));
-    const command = (id: string): string => {
-      const guidance = byId.get(id)!.platforms.darwin!.guidance;
-      return guidance.kind === "command" ? guidance.command : "";
+  // The first command each vendor's install page lists for macOS and Linux:
+  //   https://code.claude.com/docs/en/setup
+  //   https://developers.openai.com/codex/cli
+  test("a harness is installed by its vendor's own installer, the same line on both platforms", () => {
+    const expected: Record<HarnessId, string> = {
+      "claude-code": "curl -fsSL https://claude.ai/install.sh | bash",
+      codex: "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
     };
-    expect(command("claude-code")).toBe("brew install --cask claude-code");
-    expect(command("codex")).toBe("brew install --cask codex");
-  });
-
-  test("a harness is left to its documentation on Linux", () => {
-    for (const spec of all().filter((s) => s.tier === "harness")) {
-      const guidance = spec.platforms.linux!.guidance;
-      expect(guidance.kind).toBe("manual");
-      if (guidance.kind === "manual") expect(guidance.url).toMatch(/^https:\/\//);
+    for (const spec of harnesses()) {
+      for (const platform of PLATFORMS) {
+        expect(spec.platforms[platform]!.guidance).toEqual({ kind: "command", command: expected[spec.id] });
+      }
     }
   });
 
