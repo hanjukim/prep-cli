@@ -180,7 +180,7 @@ describe("human report content", () => {
     expect(render("linux", { apt: "/x", git: "/x" })).toContain("sudo apt install -y ripgrep");
   });
 
-  test("a missing prerequisite suppresses the other install commands but keeps the gap list", () => {
+  test("a missing prerequisite takes back the commands that run through it but keeps the gap list", () => {
     const output = render("darwin", { git: "/usr/bin/git" });
     expect(output).not.toContain("brew install ripgrep");
     expect(output).toContain("ripgrep");
@@ -260,6 +260,23 @@ describe("human report content", () => {
     expect(linux).toMatch(/✗ codex .*curl -fsSL https:\/\/chatgpt\.com\/codex\/install\.sh \| sh/);
     expect(linux).not.toContain("sudo apt");
     expect(linux).toContain("Install apt first.");
+  });
+
+  // With every remaining gap standing alone, nothing was taken back, so nothing
+  // claims it was and nobody is sent to a package manager first.
+  test("a missing package manager that hid nothing sends nobody to it", () => {
+    const { claude, codex, ...linuxTools } = FULL_LINUX;
+    const linux = render("linux", linuxTools);
+    expect(linux).toContain("✗ apt");
+    expect(linux).not.toContain("hidden below");
+    expect(linux).not.toContain("Install apt first");
+    expect(linux).toContain("2 gaps. Run the commands above yourself.");
+
+    const { make, claude: _claude, codex: _codex, ...darwinTools } = FULL_DARWIN;
+    const darwin = render("darwin", darwinTools);
+    expect(darwin).toMatch(/✗ make .*xcode-select --install/);
+    expect(darwin).not.toContain("hidden below");
+    expect(darwin).toContain("3 gaps. Run the commands above yourself.");
   });
 
   test("every entry below the prerequisites appears in the report on both platforms", () => {
