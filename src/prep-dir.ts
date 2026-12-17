@@ -72,10 +72,13 @@ const GITHUB_URL = /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@git
 /**
  * The branch `git pull` fast-forwards the clone at `dir` from, read like its
  * HEAD from git's own files: the current branch's `branch.<name>.remote` and
- * `branch.<name>.merge` in the config, and that remote's URL. null where there
- * is no such branch on GitHub to ask about: a detached HEAD, a branch with no
- * upstream or no commit, a remote whose URL names no GitHub repository, or
- * files this reader does not understand.
+ * `branch.<name>.merge` in the config, and that remote's URL. The URL is the
+ * remote's first `url`, the one git fetches from, where an empty `url` clears
+ * those before it as in git; every other key takes its last value, as with
+ * `git config --get`. null where there is no such branch on GitHub to ask
+ * about: a detached HEAD, a branch with no upstream or no commit, a remote
+ * whose URL names no GitHub repository, or files this reader does not
+ * understand.
  */
 export function readUpstream(dir: string, read: ReadFn = readOrNull): Upstream | null {
   const { gitDir, commonDir } = gitDirs(dir, read);
@@ -84,11 +87,12 @@ export function readUpstream(dir: string, read: ReadFn = readOrNull): Upstream |
   if (name === undefined || configText === null) return null;
 
   const config = readConfig(configText);
-  const remote = config("branch", name, "remote");
-  const branch = config("branch", name, "merge")?.match(/^refs\/heads\/(.+)$/)?.[1];
+  const remote = config("branch", name, "remote").at(-1);
+  const branch = config("branch", name, "merge").at(-1)?.match(/^refs\/heads\/(.+)$/)?.[1];
   if (remote === undefined || branch === undefined) return null;
 
-  const repository = config("remote", remote, "url")?.match(GITHUB_URL);
+  const urls = config("remote", remote, "url");
+  const repository = urls[urls.lastIndexOf("") + 1]?.match(GITHUB_URL);
   const head = readHead(dir, read);
   if (!repository?.[1] || !repository[2] || head === null) return null;
   return { remote, owner: repository[1], repo: repository[2], branch, head };
@@ -99,17 +103,17 @@ const ENTRY = /^([a-z][\w-]*)\s*=(.*)$/i;
 
 /**
  * The values a git config file sets, looked up by section, subsection and key,
- * the last one winning as with `git config --get`. Section and key names ignore
+ * every one in the order the file sets them. Section and key names ignore
  * case and a quoted subsection name keeps it, as in git. A value is the rest of
  * its line, trimmed. Quotes, escapes and comments in a value and includes are
  * not read: a value written with them is taken as it stands, so at worst it
  * names a remote, branch or repository that matches nothing, and chef says
  * nothing.
  */
-function readConfig(text: string): (section: string, subsection: string, key: string) => string | undefined {
+function readConfig(text: string): (section: string, subsection: string, key: string) => readonly string[] {
   const at = (section: string, subsection: string, key: string) =>
     JSON.stringify([section.toLowerCase(), subsection, key.toLowerCase()]);
-  const values = new Map<string, string>();
+  const values = new Map<string, string[]>();
   let section = "";
   let subsection = "";
   for (const line of text.split("\n")) {
@@ -120,7 +124,9 @@ function readConfig(text: string): (section: string, subsection: string, key: st
       continue;
     }
     const entry = line.trim().match(ENTRY);
-    if (entry?.[1] !== undefined) values.set(at(section, subsection, entry[1]), (entry[2] ?? "").trim());
+    if (entry?.[1] === undefined) continue;
+    const key = at(section, subsection, entry[1]);
+    values.set(key, [...(values.get(key) ?? []), (entry[2] ?? "").trim()]);
   }
-  return (section, subsection, key) => values.get(at(section, subsection, key));
+  return (section, subsection, key) => values.get(at(section, subsection, key)) ?? [];
 }
