@@ -113,6 +113,4 @@ what it deliberately leaves alone. The types in use are `feat`, `fix`,
 ## Issues
 
 `docs/agents/issue-tracker.md` names the tracker — this repository's GitHub
-issues, worked with `gh` — and gives the commands for it. Every `#N` in this
-repository's records is a number on the instance the project was built on
-first, and resolves nowhere here (`docs/adr/0019`).
+issues, worked with `gh` — and gives the commands for it (`docs/adr/0020`).

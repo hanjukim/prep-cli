@@ -1,7 +1,6 @@
 # ADR-0008: The seed carries the language rule
 
 **Date:** 2026-08-01
-**Sources:** `feat/seed-agents-md`, `feat/seed-carries-language-rule`, #46
 
 ## Context
 

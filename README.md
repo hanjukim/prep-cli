@@ -124,9 +124,8 @@ earlier prep wrote are left where they are.
 - **`CONTRIBUTING.md`** — how to run the checks, how the two documents above are
   kept, and where a new decision goes.
 
-This repository starts from a single commit. The commits that got the tool here,
-and the issues that drove them, stay on the self-hosted instance it was built on
-— which is why a `#N` in a record resolves nowhere here (`docs/adr/0019`).
+This repository starts from a single commit; the history before it is not here
+(`docs/adr/0020`).
 
 ## License
 

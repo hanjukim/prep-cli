@@ -55,10 +55,9 @@
 set -Eeuo pipefail
 
 # Where prep itself is cloned from and kept. This is the repository the project
-# is developed in (docs/adr/0019); the instance it was built on first is
-# reachable inside one network only, and never by whoever runs this script. It
-# is public (docs/adr/0020), so this clone asks nothing of an account at all —
-# the project clone in step 9 is what still may (docs/adr/0017).
+# is developed in, and it is public (docs/adr/0020), so this clone asks nothing
+# of an account at all — the project clone in step 9 is what still may
+# (docs/adr/0017).
 PREP_REPO="${PREP_REPO:-https://github.com/hanjukim/prep-cli.git}"
 PREP_DIR="${PREP_DIR:-$HOME/.prep-cli}"
 

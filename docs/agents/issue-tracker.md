@@ -8,11 +8,7 @@ one-time `gh auth login`; every command below then carries its own credentials.
 Never read, echo, or pass a token by hand — if a command reports a missing
 scope, run the `gh auth refresh -s <scope>` it names.
 
-The project was built on a self-hosted instance first, and that is where every
-issue written before the move stayed. The backlog there was closed rather than
-migrated, so this tracker starts empty and new work is filed on it from scratch
-(docs/adr/0019). See "Every `#N` in a record is a number on the old instance"
-below.
+The tracker started empty when the repository was published (docs/adr/0020).
 
 **Language: English.** Issue titles, bodies, and comments are written in
 English, like everything else this repository publishes. Nobody writing in the
@@ -61,24 +57,6 @@ tracker can name its readers (docs/adr/0016).
 - **Pull requests**: `gh pr create`, `gh pr list`, `gh pr view <number>`,
   `gh pr checkout <number>`. GitHub shares one number sequence between issues
   and PRs, so `#42` is unique across both surfaces.
-
-## Every `#N` in a record is a number on the old instance
-
-The design documents cite issue numbers, in Sources lines and in the arguments
-themselves. **None of those numbers resolve on GitHub, and none ever will.**
-
-The backlog was closed rather than migrated, and a closed issue stays where it
-is — its value is as a record, and the record survives there. So GitHub starts
-empty, and nothing carries an old number across. GitHub could not have reissued
-them anyway: it shares one sequence between issues and pull requests, so an
-import takes the next free number.
-
-That makes the old instance's fate load-bearing for every record that cites a
-ticket, which is why it is not deleted: it stops taking commits and is kept as
-the record the numbers resolve in (docs/adr/0019).
-
-Read a `#N` in `docs/adr/` as a number on the old instance. Nothing on GitHub
-answers to it.
 
 ## Pull requests as a triage surface
 

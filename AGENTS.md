@@ -45,7 +45,7 @@ Korean documents and issues written before this rule are records, not backlog.
 
 ### Issue tracker
 
-Issues live in this repo's GitHub repository, managed with the `gh` CLI (docs/adr/0019). A `#N` in a design record is a number on the self-hosted instance this project was built on, and resolves nowhere here. See `docs/agents/issue-tracker.md`.
+Issues live in this repo's GitHub repository, managed with the `gh` CLI (docs/adr/0020). See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 

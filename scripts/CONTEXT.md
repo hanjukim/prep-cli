@@ -163,11 +163,9 @@ prep's, run under the bun the chain has just installed, which is what keeps `jq`
 out of the chain. That repository is `github.com/hanjukim/prep-cli`, and it is
 public, which is what makes the one-liner a line anybody can be handed: a `curl`
 against a private repository comes back 404 for every reader, invited or not, so
-the entry point did not work at all until this was settled (docs/adr/0020). Its
-first commit is a `git archive` of the tree as it stood on the self-hosted
-instance the project was built on, so it carries no history from there
-— and it is the home rather than a mirror, so a change travels
-by being pushed to it (docs/adr/0019).
+the entry point did not work at all until this was settled. It is the home
+rather than a mirror, so a change travels by being pushed to it
+(docs/adr/0020).
 
 **PATH is amended as the chain is built, and written down for the shells that
 come after.** Every installer leaves its binary in a directory a fresh shell does

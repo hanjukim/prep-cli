@@ -1,7 +1,7 @@
 # ADR-0016: One language rule, for this repository and for every project it seeds
 
 **Date:** 2026-08-01
-**Sources:** ADR-0008, #53, #62
+**Sources:** ADR-0008
 
 ## Context
 
