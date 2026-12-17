@@ -29,8 +29,12 @@ export const compareWithMain: CompareFn = async () => {
   });
   if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
 
-  const body = (await response.json()) as { status?: unknown; behind_by?: unknown };
-  if (body.status === "behind" && typeof body.behind_by === "number") {
+  // GitHub's answer is unknown until each field this module reads is checked.
+  const body: unknown = await response.json();
+  if (typeof body !== "object" || body === null || !("status" in body)) {
+    throw new Error("GitHub's compare answer has no status");
+  }
+  if (body.status === "behind" && "behind_by" in body && typeof body.behind_by === "number") {
     return { status: "behind", behindBy: body.behind_by };
   }
   const status = NOT_BEHIND.find((known) => known === body.status);

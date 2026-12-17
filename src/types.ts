@@ -199,9 +199,9 @@ export type PrepDirFn = () => PrepDir;
 /**
  * How upgrade runs one command in prep's directory, with the terminal's own
  * streams. Resolves to the exit code. Tests replace it, so no test starts git
- * or bun.
+ * or bun. The argv names a program, so an empty one cannot be written.
  */
-export type CommandFn = (argv: readonly string[], cwd: string) => Promise<number>;
+export type CommandFn = (argv: readonly [string, ...string[]], cwd: string) => Promise<number>;
 
 /**
  * How prep's clone stands against main on GitHub. `behind` means main has
