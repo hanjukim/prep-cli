@@ -173,8 +173,9 @@ async function chef(deps: RunDeps, json: boolean): Promise<RunResult> {
 }
 
 /**
- * How many commits main has that prep's clone lacks, or null where there is
- * nothing to tell: the clone is current, ahead or diverged, or no answer came.
+ * How many commits main has that prep's clone lacks, for the update notice, or
+ * null where there is nothing to tell: the clone is current, ahead or
+ * diverged, or no answer came.
  */
 async function commitsBehind(compare: CompareFn): Promise<number | null> {
   try {

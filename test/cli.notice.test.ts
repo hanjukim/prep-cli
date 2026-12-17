@@ -5,8 +5,9 @@ import type { CompareFn, MainComparison, WhichFn } from "../src/types.ts";
 
 /**
  * Human-mode `prep chef` asks GitHub how prep's clone stands against main, and
- * ends with one line on stderr when main has commits the clone lacks. The
- * question arrives as a dependency, so no test here reaches GitHub.
+ * ends with the update notice, one line on stderr, when main has commits the
+ * clone lacks. The question arrives as a dependency, so no test here reaches
+ * GitHub.
  */
 const FOUND_ALL: WhichFn = (binary) => `/usr/bin/${binary}`;
 

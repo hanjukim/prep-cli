@@ -10,8 +10,8 @@ it.
 
 **chef**:
 The subcommand that reads the machine, `prep chef [--json]`. It reports its
-**gaps** and **pass** items, and changes nothing. Without `--json` it also says
-when main has commits prep's clone lacks.
+**gaps** and **pass** items, and changes nothing. Without `--json` it may end
+with the **update notice**.
 _Avoid_: doctor, check, audit, lint
 
 **upgrade**:
@@ -19,6 +19,12 @@ The subcommand `prep upgrade`. It updates prep's own clone with the commands
 the **bootstrap script**'s prep step runs there, and names `prep chef` as the
 **next action**.
 _Avoid_: self-update
+
+**update notice**:
+The one line human-mode **chef** adds to stderr after its report when main has
+commits prep's clone lacks, with how many and `prep upgrade`. Absent under
+`--json` and whenever GitHub gives no answer.
+_Avoid_: update check, version warning
 
 **harness**:
 An agent CLI the machine is built to work in: `claude-code` or `codex`, and no
