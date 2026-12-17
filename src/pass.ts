@@ -4,8 +4,8 @@ import type { CheckFn, PassResult, PassSpec, PassStatus } from "./types.ts";
  * The pass runner: asks the registry's fixed read-only questions and reports
  * who has to act on each answer — always the person, never a script.
  *
- * This is the one module in prep that starts a process, and a test holds it to
- * that. It asks rather than reads because the owning tool is the only honest
+ * With `upgrade-runner.ts`, this is one of two modules in prep that start a
+ * process, and a test holds prep to those two. It asks rather than reads because the owning tool is the only honest
  * oracle: answering from files would reimplement git's configuration rules, or
  * gh's and each harness's credential storage, and drift the day they move —
  * and the token files that would come close are secrets prep has no business

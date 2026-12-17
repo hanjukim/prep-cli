@@ -187,8 +187,8 @@ async function commitsBehind(latest: LatestFn): Promise<number | null> {
 
 /**
  * What upgrade runs in prep's clone, in order: the bootstrap script's prep
- * step, which a test holds it to. `--ff-only` refuses local changes and
- * rewritten history rather than merging them.
+ * step, which a test holds it to. `--ff-only` refuses diverged history rather
+ * than merging it, and git itself stops before overwriting local changes.
  */
 const UPDATE_COMMANDS = [
   ["git", "pull", "--ff-only"],

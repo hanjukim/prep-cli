@@ -24,16 +24,24 @@ says why the wider check is not a job.
 
 ## What the tests reach
 
-**Nothing outside the process.** `which`, the platform name, the pass checks
-and the progress line all arrive as dependencies (`RunDeps` in `src/cli.ts`),
-and the tests hand in fakes. That is why the suite covers macOS and Linux
-without either machine, and why no test asks a real `gh` whether it is logged
-in. A change that reaches for `node:fs` or `process.platform`
-inside a module has crossed a seam that exists on purpose — take the boundary as
-an argument instead. One suite is the exception on purpose: the spawn
-boundary's own tests in `test/pass.test.ts` start real processes — `true`,
-`false`, `sleep`, never a real `gh`, `claude` or `codex` — because a fake
-cannot vouch for the one module allowed to spawn (`src/pass.ts`).
+**Nothing outside the process.** `which`, the platform name, the pass checks,
+the progress line, prep's own directory, upgrade's commands and chef's question
+to GitHub all arrive as dependencies (`RunDeps` in `src/cli.ts`), and the tests
+hand in fakes. That is why the suite covers macOS and Linux without either
+machine, why no test asks a real `gh` whether it is logged in, and why none
+starts git or bun or reaches GitHub. A change that reaches for `node:fs` or
+`process.platform` inside a module has crossed a seam that exists on purpose —
+take the boundary as an argument instead; the reader of git's HEAD in
+`src/prep-dir.ts` takes its file reader the same way.
+
+One suite is the exception on purpose: the pass checks' own tests in
+`test/pass.test.ts` start real processes — `true`, `false`, `sleep`, never a
+real `gh`, `claude` or `codex` — because a fake cannot vouch for a module that
+spawns. The other two boundaries have no suite of their own:
+`src/upgrade-runner.ts`, the second module allowed to spawn, would update a
+real clone, and `src/latest.ts` would ask the real GitHub. Both are run by hand
+against the real thing when they change, and the pull request says what was
+run.
 
 The report snapshots in `test/__snapshots__/` hold the exact prose a person
 sees. Wording is part of the output, so a deliberate change to it updates the
