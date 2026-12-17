@@ -44,8 +44,8 @@
 #     things, and a browser login cannot be carried. The script stops in front of
 #     it and hands it over.
 #   - skillshare is a link, because it is how the skills a harness works with
-#     arrive (docs/adr/0033). Initialising it is a gap: it needs a skills
-#     repository only a person can name.
+#     arrive. Initialising it is a gap: it needs a skills repository only a
+#     person can name.
 #
 # Running it twice is safe, and stopping is cheap for the same reason. Every
 # install is guarded by whether the binary is already here, every clone by
@@ -79,8 +79,10 @@ PROJECT_DIR="${PROJECT_DIR:-}"
 
 # The git repository a person keeps their skills in. Step 6 hands it to
 # `skillshare init`, which pulls the skills and links them into every harness it
-# finds (docs/adr/0033). Like the project repository it is somebody's own and
-# this script cannot know it; unlike that one it is not asked for. A run that
+# finds. Like the project repository it is somebody's own and this script
+# cannot know it; unlike that one it is not asked for, because its remote is
+# usually an SSH url needing a key this machine may not hold yet and a machine
+# without it still works, so a question would only slow every run. A run that
 # sets it gets skillshare initialised from it, and a run that does not ends
 # with the init command printed, the repository left for the person to fill in.
 SKILLSHARE_REPO="${SKILLSHARE_REPO:-}"
@@ -102,7 +104,7 @@ GH_VERSION="2.97.0"
 GH_DIST="https://github.com/cli/cli/releases/download/v${GH_VERSION}"
 
 # skillshare is pinned the same way on Linux, for the same reason; macOS takes
-# brew's, as it does for Node and gh (docs/adr/0033).
+# brew's, as it does for Node and gh.
 SKILLSHARE_VERSION="0.38.6"
 SKILLSHARE_DIST="https://github.com/runkids/skillshare/releases/download/v${SKILLSHARE_VERSION}"
 
@@ -1108,7 +1110,7 @@ claude --version
 # project's type calls for is installed with `claude plugin install
 # <name>@claude-plugins-official`, which finds nothing until the marketplace is
 # declared. No plugin is installed here: the skills this project's loop runs on
-# come through skillshare below (docs/adr/0033).
+# come through skillshare below.
 #
 # `claude plugin` is a plain command with an exit code, not a session command
 # typed at a prompt: nothing here needs a terminal, and a first `claude` run
@@ -1134,7 +1136,7 @@ install_gap claude plugin marketplace add anthropics/claude-plugins-official
 
 # The skills this project's loop runs on. skillshare keeps a person's skills in
 # one git repository and links them into every harness it finds on the machine,
-# so the same skills reach a Mac and a Linux box from one place (docs/adr/0033).
+# so the same skills reach a Mac and a Linux box from one place.
 # It comes after Claude Code because `init` sets up the harnesses it finds, and
 # ~/.claude exists by now.
 #
@@ -1164,7 +1166,9 @@ skillshare version
 # initialised only from one the run was given. It is `skillshare init` and never
 # a config.yaml carried over from another machine: the file holds absolute paths
 # and the harnesses found on the machine that wrote it, and init writes both for
-# this one.
+# this one. `--git-root root` versions `skills/`, `agents/` and `extras/`
+# together, the scope of the repository the working machine pushes; skillshare's
+# default versions the skills alone.
 #
 # A machine that already has a config keeps it. `skillshare status` fails when
 # there is none, and a second init over a working setup is not something
@@ -1400,7 +1404,7 @@ closing_message() {
 
   # Step 6 installed skillshare and had no repository to point it at. The
   # command is printed with the url left to fill in, because whose skills these
-  # are is the one thing this run could not know (docs/adr/0033).
+  # are is the one thing this run could not know.
   if [ "$SKILLS_UNNAMED" -eq 1 ]; then
     printf '\nskillshare is installed and holds no skills yet. Point it at the git\n'
     printf 'repository your skills live in, and it pulls them and links them into\n'

@@ -10,9 +10,9 @@ export type Platform = "darwin" | "linux";
  * - Level 1 manual: it only tells you what to do.
  * - Level 2 command: it shows a verified command, but a human runs it.
  *
- * There is no third level. prep starts no process on any path (docs/adr/0010),
- * so the union describes everything prep does about a gap: it prints a command
- * or it prints a note, and something else acts on it.
+ * There is no third level. prep runs no guidance on any path, so the union
+ * describes everything prep does about a gap: it prints a command or it prints
+ * a note, and something else acts on it.
  */
 export type Guidance =
   | { kind: "manual"; note: string; url?: string }
@@ -63,7 +63,7 @@ export type ToolSpec = {
    *
    * The report does not read the tier for a gap line. A gap with a command
    * prints its command and a gap with manual guidance prints its note,
-   * whichever tier it sits in (docs/adr/0010).
+   * whichever tier it sits in.
    */
   tier: "prerequisite" | "standard" | "harness";
   /** A platform with no key here is reported as unsupported. */
@@ -140,7 +140,7 @@ export type PassStatus = "ready" | "missing" | "unknown";
  * One fixed read-only question, as the argv it is asked with.
  *
  * An array rather than a string on purpose: no shell ever sees it, so nothing
- * in it can expand, split, or chain (docs/adr/0026).
+ * in it can expand, split, or chain.
  */
 export type PassCheck = readonly string[];
 
@@ -155,7 +155,7 @@ type PassSpecCommon = {
   guidance: Guidance;
 };
 
-/** A pass item the machine answers, through the fixed read-only checks (docs/adr/0026). */
+/** A pass item the machine answers, through the fixed read-only checks. */
 export type MachinePassSpec = PassSpecCommon & {
   scope: "machine";
   /** The fixed questions, all of which must answer yes for ready. */
@@ -296,7 +296,7 @@ export type LanguageServer = { binary: string; status: "installed" | "missing" }
  * - answered: the settings file already carries an entry for it, and prep says
  *   nothing further.
  *
- * prep writes nothing in any of the three (docs/adr/0031).
+ * prep writes nothing in any of the three.
  *
  * The last one is not called "enabled" on purpose. The entry may stand at
  * `false`, which is somebody having switched the plugin off — an answer as
@@ -430,7 +430,7 @@ export type Artifact = GuidanceArtifact;
  * One harness, and whether this machine holds it.
  *
  * Read for one thing: which command can hand the project over. No file prep
- * writes depends on it (docs/adr/0031).
+ * writes depends on it.
  */
 export type HarnessPresence = {
   id: HarnessId;

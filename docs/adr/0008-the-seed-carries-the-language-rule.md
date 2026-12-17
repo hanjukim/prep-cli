@@ -40,7 +40,7 @@ section filled in.**
    `CLAUDE.md` exists, even an empty one, prep does not touch it and does not
    propose a second guidance file. A project has one, and which of two wins is
    not prep's to settle. The `CLAUDE.md` written beside an `AGENTS.md` is a
-   one-line import that points at it, not a second guidance file (ADR-0031).
+   one-line import that points at it, not a second guidance file.
 5. **The file is `AGENTS.md`.** Of the two names the check reads, it is the one
    no single harness owns. `CLAUDE.md` carries the name of one vendor.
 6. **It does not ask.** Writing a file that did not exist takes nothing away.

@@ -1,7 +1,7 @@
 # ADR-0027: chef reads, setup writes
 
 **Date:** 2026-08-11
-**Sources:** ADR-0009, ADR-0010, ADR-0026
+**Sources:** ADR-0009
 
 ## Context
 
@@ -64,9 +64,9 @@ was not.**
    everything would say the same facts three times over — once in setup's
    report, once in the script's ending, once when the person runs chef.
 7. **A project row starts nothing.** It reads one path through the same injected
-   file system setup writes through. ADR-0026's whitelist holds no project
-   entry: a project row changes which questions the pass runner answers, not
-   what it may run.
+   file system setup writes through. The whitelist of what chef may start
+   (`CONTEXT.md`, **pass**) holds no project entry: a project row changes which
+   questions the pass runner answers, not what it may run.
 8. **Neither half of the project section moves the exit code.** Gaps alone do. A
    directory nobody made a repository is a legitimate state, the same as an
    account nobody opened, and `handoff` set that precedent.
@@ -93,7 +93,7 @@ was not.**
   machine-only report, which is a property a test holds rather than a claim.
 - **The name follows the kitchen because the vocabulary leans on it.** `prep`
   is prep work, and the **pass** is legible only as the shelf a finished plate
-  waits on for someone else to collect (ADR-0026). A subcommand that reads the
+  waits on for someone else to collect. A subcommand that reads the
   whole kitchen and says what is missing before service is a chef, and the name
   it replaced came from a clinic. Where the register would make a concept
   opaque it stops: the kitchen's word for `setup` is the mise, which is opaque

@@ -109,9 +109,9 @@ And one thing it reports without writing:
 **No permission file.** prep used to write `.claude/settings.json` and
 `.codex/config.toml`, and merge into a settings file that already stood. It
 stopped: following two vendors' permission schemas cost more than a file a
-person edits by hand from the second day on was worth (`docs/adr/0031`). A
-project starts at each harness's own defaults, and files an earlier prep wrote
-are left where they are.
+person edits by hand from the second day on was worth (**setup** in
+`CONTEXT.md`). A project starts at each harness's own defaults, and files an
+earlier prep wrote are left where they are.
 
 ## Where the reasoning lives
 

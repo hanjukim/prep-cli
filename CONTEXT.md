@@ -23,9 +23,15 @@ invents tooling for a language it has no table for.
 **setup** (subcommand):
 `prep setup [path] [--dry-run]`. The subcommand that writes. What it writes is
 prose — the **seed** and the **pointer** — and only where no file stands. It
-writes no permission file for any harness and changes no settings file
-(docs/adr/0031), so it asks no question: a run at a terminal and a run reading
-from a pipe do the same work. The question it answers is **what does this
+writes no permission file for any harness and changes no settings file. A
+permission file is a claim about a vendor's schema — rule syntax, modes, the
+shape of `enabledPlugins` — that the vendor moves on its own schedule, and Codex
+splits file access and command approval across two schemas besides. Following
+them is paid on every release of either harness; what it buys is a file a person
+writes in a few minutes and edits by hand from then on, and both harnesses
+already ask before running a command nobody listed. With nothing to approve, it
+asks no question: a run at a terminal and a run reading from a pipe do the same
+work. The question it answers is **what does this
 project need written**, and with no path it falls back to the working directory
 — a run that writes into where you are standing is the run people mean.
 _Avoid_: promote, apply
@@ -37,6 +43,18 @@ that — on purpose, not on scope: chef reads, setup writes (docs/adr/0027). It
 reports the machine's **gaps** and its **pass** items on every run. Given a path
 it reports that project too: the project-scope pass items, and the **handoff**
 the project is still owed.
+
+**Changing the machine is the bootstrap script's alone.** For each gap chef
+yields a command or a documentation link and runs neither; the script reads
+`--json` and does the running (docs/adr/0009). One actor executes because two
+would one day disagree, and on that day nobody could tell which one left the
+machine as it is. A prep that runs nothing never asks for `sudo`, which the
+Linux install commands need, and it is the same read-only tool on macOS as on
+Linux. A chef that installed a missing harness once a person approved was tried
+and dropped: it was a second executor, it stopped short of the tools whose
+commands need `sudo`, and it offered installs on one platform and not the
+other. Beyond walking PATH, the only processes prep starts are the **pass**
+checks, and a test holds that `pass.ts` is the one source file that starts any.
 
 **The name is the kitchen's, and so is the register around it.** `prep` is prep
 work, the mise somebody does before service, and **pass** is the shelf a finished
@@ -84,7 +102,7 @@ them is closed: `claude-code` and `codex`. A harness sits in the same registry
 as every other tool, set apart by its tier, because the report footer reads that
 tier to decide which command can hand the project over. Nothing hands a project
 to ripgrep. Which harness a machine holds decides nothing about what setup
-writes (docs/adr/0031).
+writes.
 _Avoid_: adapter, backend
 
 **pointer**:
@@ -118,7 +136,8 @@ _Avoid_: template, scaffold
 The Claude Code language-server plugin a project's type calls for. **prep names
 it, and a person does the rest**: installing one is a command a person runs, and
 so is turning an installed one on for this project. prep shows the command for
-whichever is next and writes nothing (docs/adr/0031).
+whichever is next and writes nothing: enabling one would be writing the settings
+file **setup** leaves to the vendor and the person.
 
 The LSP engine is Claude Code's own. What a plugin carries is one block of
 configuration — the marketplace's `lspServers` block, saying which command
@@ -148,8 +167,9 @@ states are decided in that order because an entry in the settings file is a
 person's answer and outranks anything the machine holds.
 
 The settings file is read for that one key, `enabledPlugins`, and never written.
-Nothing else in it is opened, so no other part of the harness's schema can break
-the read. A file that is not a JSON object stops the run as a tool error; a
+Without it prep would tell somebody to turn on a plugin they switched off on
+purpose. Nothing else in it is opened, so no other part of the harness's schema
+can break the read. A file that is not a JSON object stops the run as a tool error; a
 plugin block of any other shape names no plugin and answers for none.
 
 Whether the machine holds it is read from the harness's install record. Each
@@ -187,6 +207,15 @@ reads ready, and the report still points at the harness for the other two
 (docs/adr/0008). Neither of those two is seeded: naming the tracker is most of
 the tracker document, and the domain document is boilerplate the harness copies
 whole.
+
+**The skills are the process authority, not prep.** Whatever judges or
+synthesises — grilling, specs, tickets, domain modelling, pulling a review
+together — belongs to mattpocock/skills, however they reached the machine.
+Narrow mechanical work with no judgement in it, such as locating code or a
+one-to-two-file edit, goes to the subagents the harness ships. One home for that
+line keeps every session from drawing it again, and differently. How an agent
+words its replies is not prep's either: prep installs no reply style, and the
+seed names none.
 
 Judging reads the text, not the file's existence. A heading with no prose under
 it is **empty**; no file at all is **missing**; a section that says something is
@@ -239,9 +268,9 @@ package ships that binary under where it is not the same one, and the
 guidance that goes with it. The status is one of three — **installed**, **missing**, or **unsupported** —
 and the last one means this platform has no entry for the tool, so the question
 does not apply here rather than the answer being no. It is a read and nothing
-else: PATH is walked with `which` and no subprocess is started (docs/adr/0010).
-The only processes anywhere in chef are the fixed read-only questions the
-**pass** items ask (docs/adr/0026).
+else: PATH is walked with `which` and no subprocess is started. The only
+processes anywhere in chef are the fixed read-only questions the **pass** items
+ask.
 
 **Installed is the whole of what a check result says about a tool.** Not usable:
 whether an account stands behind it, whether it holds an identity, whether it
@@ -269,7 +298,7 @@ a login per installed harness, and a directory that is not a git repository.
 prep's own name comes from a kitchen, and this is the first term to lean on that
 register — the pass is the shelf a finished plate waits on for someone else to
 pick up. prep reads, decides, plates the command, and a person takes it; no
-script ever does (docs/adr/0026).
+script ever does.
 
 **Closed by a person's hands, or a person's decision.** A browser login is the
 first kind: nobody can perform it on somebody's behalf. `git init` is the second:
@@ -280,15 +309,23 @@ remote — a repository pushing nowhere is a normal way to work, so its absence
 says nothing worth printing.
 
 **Machine rows** are answered by a fixed read-only question — `gh auth status`,
-`git config --get` — written in the registry beside the item and run without a
-shell, the one narrowing of "prep starts no process" (docs/adr/0010). The
-answer is the exit code and nothing else: the output is never opened, so the
+`git config --get` — written in the registry beside the item as a fixed argv and
+run without a shell. That table is the whole of what chef may start: no entry,
+no process, and `pass.ts` is the one module that spawns. The answer is the exit
+code and nothing else: the output is discarded at the spawn, never opened, so the
 account name a login check knows cannot reach the report or `--json`. An item
 is **ready**, **missing**, or **unknown** — unknown meaning the check could not
 be asked, past its 5-second ceiling or with no binary to ask, and then the
 report names the check command so a person can ask it themselves. The harness
 rows are asked only of harnesses this machine holds, read off the registry's
 own table.
+
+**The owning tool is the only honest oracle.** No file answers these questions
+without either reimplementing a tool's rules or opening a secret: `gh` keeps a
+plaintext token where a machine has no keyring, git resolves its configuration
+through includes, XDG paths and system files a second reader would drift from,
+and a harness keeps its credentials wherever its vendor chose. Asking the tool
+reads none of that, and its exit code is the interface it maintains.
 
 **Project rows** are answered by whether one path inside the project is there,
 read through the same file system setup writes through. They start nothing, so
@@ -329,13 +366,13 @@ script, over every renamed tool at once, in `~/.local/bin` — a directory that 
 the script's and not the table's. What the table owes that step
 is the shipped name, which is why `--json` carries it beside the canonical one:
 a reader outside prep pairs the two without a table of its own. prep creates
-neither half (docs/adr/0010).
+neither half.
 _Avoid_: alias, binary override
 
 **guidance**:
 What prep says about a gap, at one of exactly two levels: a manual note, with a
 URL where there is one, or a verified command. There is no third level, because
-prep closes nothing on any path (docs/adr/0010) — it prints a command or it
+prep closes nothing on any path (→ **chef**) — it prints a command or it
 prints a note, and something else acts on it. A command runs unattended: every
 apt one carries `-y`, since apt asks before it pulls a dependency along and the
 bootstrap script runs these with no terminal to answer on. The person pasting

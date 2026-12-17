@@ -232,7 +232,7 @@ describe("tools this run could not give their own name", () => {
 });
 
 // skillshare is installed at step 6 and initialised only from a repository the
-// run was given (docs/adr/0033). A run given none ends with the command that
+// run was given (scripts/CONTEXT.md). A run given none ends with the command that
 // does it, the repository left for the person to fill in.
 describe("a skills repository nobody named", () => {
   const ending = closing({ projectReady: true, skillsUnnamed: true });

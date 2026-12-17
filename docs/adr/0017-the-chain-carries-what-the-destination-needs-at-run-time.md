@@ -198,4 +198,4 @@ needs it, and the Claude Code one at the end.
   and a harness that shells out to npm finds one.
 - **The official marketplace is declared in the step that installs Claude
   Code**, because `prep setup` names its plugins from it; the skills themselves
-  arrive through skillshare (ADR-0033).
+  arrive through skillshare (`scripts/CONTEXT.md`).

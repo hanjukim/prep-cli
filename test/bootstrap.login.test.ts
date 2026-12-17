@@ -85,7 +85,7 @@ describe("the machine is built without an account", () => {
 /**
  * The ending asked `gh auth status` and `git config --get` in its own shell, to
  * decide what it said about each. prep reads both now, as **pass** items
- * (docs/adr/0026), so the ending asks neither and points at the command that
+ * (**pass** in CONTEXT.md), so the ending asks neither and points at the command that
  * does (docs/adr/0027).
  *
  * Both reads survive, and only where they are about this run: the project step

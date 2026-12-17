@@ -17,7 +17,7 @@ import type {
  * The language servers a project type wants, and where each one stands.
  *
  * Installing a plugin is a person's to do, and so is turning one on: prep writes
- * no harness settings file (docs/adr/0031). So nothing here runs a command or
+ * no harness settings file. So nothing here runs a command or
  * changes a file. It reads the harness's install record and the project's
  * settings file through the injected file system, says which of three states
  * each recommendation is in, and names the command that moves it on.
@@ -229,9 +229,13 @@ export const SETTINGS_RELATIVE_PATH = join(".claude", "settings.json");
 /**
  * Reads what the project's settings file already says about plugins.
  *
- * Read and never written (docs/adr/0031). One key is looked at — `enabledPlugins`
- * — and everything else in the file is left unread, so no other part of the
- * harness's schema can break this when it changes.
+ * Read and never written. The file's schema is the vendor's and moves on the
+ * vendor's schedule, so writing it would be a claim prep has to keep true on
+ * every release, for a file a person writes in minutes; turning a plugin on is
+ * left to the command the report shows. One key is looked at — `enabledPlugins`
+ * — because without it prep would tell somebody to turn on a plugin they
+ * switched off on purpose. Everything else in the file is left unread, so no
+ * other part of the harness's schema can break this when it changes.
  *
  * No file means nobody has answered for any plugin. A file that is there and is
  * not a JSON object stops the run: falling back to "nothing is answered" would

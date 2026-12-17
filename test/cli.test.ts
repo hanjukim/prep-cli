@@ -751,9 +751,9 @@ describe("the handoff on the way out", () => {
   test("the pass checks are the only processes any source file starts", async () => {
     // The footer names commands to run next. Reading them back as something
     // prep runs is the mistake this guards: no path through setup, and no path
-    // anywhere else, reaches a process (docs/adr/0010). The one narrowing is
-    // pass.ts, whose fixed read-only questions are argued in docs/adr/0026 —
-    // a second file spawning is a boundary broken, not a feature added.
+    // anywhere else, reaches a process. The one narrowing is pass.ts, whose
+    // fixed read-only questions are the glossary's **pass** entry — a second
+    // file spawning is a boundary broken, not a feature added.
     const started: string[] = [];
     for (const relative of new Bun.Glob("**/*.ts").scanSync("src")) {
       const source = readFileSync(`src/${relative}`, "utf8");

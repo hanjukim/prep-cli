@@ -123,8 +123,7 @@ function next(lines: string[], steps: readonly NextStep[]): void {
  *
  * A plugin the machine does not hold is a person's to install, one it holds is
  * a person's to turn on, and one the settings file already names is nobody's —
- * it has been answered. prep runs neither command and writes no entry
- * (docs/adr/0031).
+ * it has been answered. prep runs neither command and writes no entry.
  *
  * None of them says anything about the language server the plugin points at.
  * That is a second, independent half, and it gets its own line where it is

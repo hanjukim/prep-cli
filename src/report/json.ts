@@ -55,7 +55,7 @@ type JsonGuidance =
  *
  * The status and the commands, and nothing a check printed: the identity a
  * login check knows — an account name, an email — is discarded before it is
- * data, so it cannot appear here (docs/adr/0026). `scripts/gaps.ts` does not
+ * data, so it cannot appear here. `scripts/gaps.ts` does not
  * read this key, which is what keeps the bootstrap script untouched by it.
  */
 type JsonPassItem = {

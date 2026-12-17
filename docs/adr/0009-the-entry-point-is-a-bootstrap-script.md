@@ -33,7 +33,7 @@ one line, and the script is the only thing that changes the machine.**
    `registry.ts` stays the single answer to "what should the machine be
    holding". The links the script carries itself are the ones a run cannot do
    without: Claude Code (ADR-0013), Node and gh (ADR-0017), and skillshare
-   (ADR-0033).
+   (`scripts/CONTEXT.md`).
 3. **The script owns the order.** Open the chain, read `prep chef --json` and
    close the gaps, then clone the project and run `prep setup` in it, only if a
    repository is named.
@@ -71,7 +71,7 @@ one line, and the script is the only thing that changes the machine.**
 
 - A beginner types one command, and answers what the script asks.
 - **prep has no reason to start a process.** Changing the machine collapses onto
-  the script alone (ADR-0010).
+  the script alone.
 - Harness login stays a person's step. The first `claude` run authenticates
   through a browser, which the script cannot do for anybody. At least one
   manual step is left for a beginner, and the script names it.

@@ -7,9 +7,9 @@ import type { CheckResult, Platform, ToolSpec, WhichFn } from "./types.ts";
  * subprocess, so there is no side effect like a `--version` call, and no added
  * dependency. **Whether a tool is there is the whole of what is asked here.**
  * Whether it is usable — an account behind it, an identity set — is a **pass**
- * item, and `pass.ts` asks those, because they cannot be answered off PATH
- * (docs/adr/0026 narrows docs/adr/0010). So this file is no longer the only
- * reader of the machine, and it is still the only one that reads it for free.
+ * item, and `pass.ts` asks those, because they cannot be answered off PATH and
+ * no file answers them honestly. So this file is no longer the only reader of
+ * the machine, and it is still the only one that reads it for free.
  *
  * Nothing in either place changes the machine, so every path through chef is a
  * read.

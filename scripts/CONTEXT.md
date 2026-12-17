@@ -27,9 +27,8 @@ work out for itself, and **the script asks last, where the answer is used**, so
 the entry point stays the single line a person can be handed, `curl … | bash`,
 with nothing to paste onto the end of it and nothing it needs pinned to the
 front. `SKILLSHARE_REPO` may go there, but only for a person who keeps a skills
-repository, and a run without it still ends at a ready machine
-(docs/adr/0033). Asking last is what makes the question affordable: by then the
-machine is built, so somebody who has no repository yet already holds
+repository, and a run without it still ends at a ready machine. Asking last is
+what makes the question affordable: by then the machine is built, so somebody who has no repository yet already holds
 everything a repository would have needed. Answering is optional, and this is
 the one question in the script whose refusal is an ending rather than a stop —
 Enter closes the run the way a run with nothing to clone already closed. Two
@@ -103,7 +102,7 @@ mid-run on the project branch, where a clone needs it.
 prep.** Both of those answers were once the ending's: it asked
 `gh auth status` and `git config --get` in its own shell and named whichever came
 back empty. prep reads both now, as **pass** items, and the harness logins with
-them (docs/adr/0026), so the ending names neither and points at `prep chef`
+them (**pass** in `CONTEXT.md`), so the ending names neither and points at `prep chef`
 instead (docs/adr/0027). The rule that moved them is the one the tool list already
 follows — **prep decides and the script executes.** Two actors answering the same
 question are two answers free to drift, and on the day they differ nobody can say
@@ -120,7 +119,7 @@ the login needs, since Claude Code carries a paid plan only. Codex's own login i
 named on the ending because the script never installs Codex, so a run ends with
 the machine holding none — and a login question about a harness that is not there
 is the one question chef does not ask, since its rows are gated on the harness
-being installed (docs/adr/0026). Once somebody installs it, chef names the
+being installed (**pass** in `CONTEXT.md`). Once somebody installs it, chef names the
 login from then on. Nothing about it is waiting on a browser this trip.
 
 **The ending names one next action, and prints everything else as reference.**
@@ -294,16 +293,33 @@ collected and printed at the end, and the project still gets set up. **The
 harness's marketplace is a gap too**. The harness is a link
 because without it nobody reads the guidance `prep setup` seeds; a marketplace
 has no such claim, and it is somebody else's file whose schema moves. A run that
-lost a whole machine to one is what that costs, and it happened. skillshare,
-which brings the skills the harness runs with, is installed like gh and stops
-the run when it fails, because it is a pinned release: checked against its own checksums on Linux,
-brew's formula on macOS. Its `init` is a gap: it reaches the person's own skills repository,
-and runs only when `SKILLSHARE_REPO` names one (docs/adr/0033).
+lost a whole machine to one is what that costs, and it happened.
+
+**skillshare is a link and its `init` is a gap.** skillshare keeps a person's
+skills in one git repository and links them into every harness it finds, which
+is how the skills reach the machine this project is worked on, so a new machine
+gets the same route rather than a second one nobody chose. The binary is
+installed the way gh is and stops the run when it fails, because it is a pinned
+release: checked against its own checksums on Linux, brew's formula on macOS.
+The init is what can fail for reasons outside the run — it talks to somebody's
+repository over their credentials — so it is a gap, and it runs only when
+`SKILLSHARE_REPO` names that repository. Nothing asks for it: it is a person's
+own setup, its remote is usually an SSH url needing a key this machine may not
+hold yet, and a run without it is still a working machine, so a question would
+be a second prompt on every run for a step most runs can do without. A run that
+names none ends with the init command under reference, the url left to fill
+in. The script copies no `config.yaml`: the file holds absolute paths and the
+harnesses found on the machine that wrote it, so a Mac's is wrong on a Linux
+box, and `init` writes it for the machine it runs on. It runs with
+`--git-root root` because the repository the working machine pushes keeps
+`skills/`, `agents/` and `extras/` at its root, and skillshare's default
+versions the skills alone. A machine where `skillshare status` succeeds already
+has a configuration, and keeps it.
 
 **Only the script changes the machine.** prep starts nothing but the fixed
 read-only questions its **pass** items ask — `gh auth status`, `git config
---get` — and changes nothing on any path (docs/adr/0010, narrowed by
-docs/adr/0026). chef reads, decides, and reports, naming a command or a
+--get` — and changes nothing on any path (**chef** and **pass** in
+`CONTEXT.md`). chef reads, decides, and reports, naming a command or a
 document for each gap. That is why `sudo` is not prep's question — a shell
 script running it is ordinary, and a tool that only reads and reports never ends
 up asking for root in the same run.

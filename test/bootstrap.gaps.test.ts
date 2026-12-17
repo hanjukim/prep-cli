@@ -92,7 +92,7 @@ describe("installCommands", () => {
   });
 
   // The pass key divides on who closes a thing: the script closes gaps, a
-  // person closes pass items (docs/adr/0026). The reader never opens the key,
+  // person closes pass items (**pass** in CONTEXT.md). The reader never opens the key,
   // so `gh auth login` cannot leak into the commands the script runs.
   test("reads a report carrying the pass key exactly as one without it", () => {
     const specs = all();

@@ -12,7 +12,7 @@ import type { HandoffItemId, HandoffResult, HandoffStatus, SetupFs } from "./typ
  * instead of falling silent after the file is written.
  *
  * It reads and never writes, and it decides from the text alone: no LLM call,
- * no process (docs/adr/0010). Fixed input, fixed answer.
+ * no process. Fixed input, fixed answer.
  */
 
 /** A file that could not be read. Turned into a setup error where the run is driven from. */

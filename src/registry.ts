@@ -173,8 +173,7 @@ const STANDARD: readonly ToolSpec[] = [
  * worth printing as advice.
  *
  * So the two platforms read differently, and the report is what makes that
- * visible — it prints whatever guidance an entry carries and runs none of it
- * (docs/adr/0010).
+ * visible — it prints whatever guidance an entry carries and runs none of it.
  *
  * Both install commands were read off the vendors' own install pages, which are
  * the pages to check again if either route moves:
@@ -229,7 +228,7 @@ function harness(
 }
 
 /**
- * The pass items: what prep reads as absent but must not close (docs/adr/0026).
+ * The pass items: what prep reads as absent but must not close.
  *
  * Machine rows are answered by a fixed argv, never a string a shell reads. Those
  * rows are the whole whitelist of what chef may start: no entry, no process.
