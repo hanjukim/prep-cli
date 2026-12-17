@@ -166,9 +166,9 @@ async function chef(deps: RunDeps, json: boolean): Promise<RunResult> {
   // for years — an account nobody opened is not a broken machine.
   const hasGaps = results.some((result) => result.status === "missing");
 
-  const notice = await behind;
-  const stderr = notice
-    ? `\nThis prep is ${notice.behindBy} commit${notice.behindBy === 1 ? "" : "s"} behind ${notice.upstream}. Run: prep upgrade\n`
+  const comparison = await behind;
+  const stderr = comparison
+    ? `\nThis prep is ${comparison.behindBy} commit${comparison.behindBy === 1 ? "" : "s"} behind ${comparison.upstream}. Run: prep upgrade\n`
     : "";
 
   return { stdout, stderr, exitCode: hasGaps ? EXIT_OBSERVED : EXIT_OK };
