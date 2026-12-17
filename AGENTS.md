@@ -7,20 +7,8 @@ whichever branch another session left there. Before writing anything, take a
 new worktree for the task, and leave the repository root's HEAD where it is:
 never check out or switch branches there.
 
-Use your harness's own worktree tool if it has one. Otherwise run this from the
-repository root:
-
-```sh
-git worktree add .claude/worktrees/<name> -b <branch> main
-```
-
-The path is relative, so the same line typed inside a worktree puts one worktree
-inside another, and the inner one goes when the outer is removed. If a sandbox
-blocks the command (it writes to `.git/worktrees`), give the line to the user to
-run, then work in the worktree they made.
-
-Either way, run `bun install --frozen-lockfile` in the new worktree before you
-start.
+Use your harness's own worktree tool if it has one. If a sandbox stops you from
+creating a worktree, ask the user to create it, then work in the one they made.
 
 ## Records
 
