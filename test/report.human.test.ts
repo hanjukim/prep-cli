@@ -230,8 +230,17 @@ describe("human report content", () => {
 
   test("a harness gap reads like any other gap line", () => {
     const output = render("darwin", { ...BREW, ...HALF_DARWIN });
-    expect(output).toMatch(/✗ codex .*brew install --cask codex/);
+    expect(output).toMatch(/✗ codex .*curl -fsSL https:\/\/chatgpt\.com\/codex\/install\.sh \| sh/);
     expect(output).toMatch(/✗ fd .*brew install fd/);
+  });
+
+  test("a missing harness prints its vendor's installer on both platforms", () => {
+    for (const output of [render("darwin", BREW), render("linux", APT)]) {
+      expect(output).toMatch(/✗ claude-code .*curl -fsSL https:\/\/claude\.ai\/install\.sh \| bash/);
+      expect(output).toMatch(/✗ codex .*curl -fsSL https:\/\/chatgpt\.com\/codex\/install\.sh \| sh/);
+      expect(output).not.toContain("brew install --cask");
+      expect(output).not.toContain("no package manager carries it");
+    }
   });
 
   test("every entry below the prerequisites appears in the report on both platforms", () => {

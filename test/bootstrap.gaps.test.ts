@@ -64,12 +64,15 @@ describe("installCommands", () => {
   });
 
   test("leaves the harnesses out — one is a link in the chain, the other is a person's job", () => {
-    // Nothing at all is installed, so both harnesses are missing, and on macOS
-    // both carry a command the script would otherwise run.
-    const commands = installCommands(chef("darwin", {}));
-    for (const harness of harnesses()) {
-      const guidance = harness.platforms.darwin?.guidance;
-      if (guidance?.kind === "command") expect(commands).not.toContain(guidance.command);
+    // Nothing at all is installed, so both harnesses are missing, and on both
+    // platforms both carry a command the script would otherwise run.
+    for (const platform of ["darwin", "linux"] as const) {
+      const commands = installCommands(chef(platform, {}));
+      for (const harness of harnesses()) {
+        const guidance = harness.platforms[platform]!.guidance;
+        expect(guidance.kind).toBe("command");
+        if (guidance.kind === "command") expect(commands).not.toContain(guidance.command);
+      }
     }
   });
 

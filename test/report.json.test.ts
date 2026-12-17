@@ -219,6 +219,20 @@ describe("the JSON contract", () => {
     });
   });
 
+  test("a missing harness carries its vendor's installer as a command on both platforms", () => {
+    for (const platform of ["darwin", "linux"] as const) {
+      const payload = parse(platform, {}) as { results: { id: string; guidance: unknown }[] };
+      expect(payload.results.find((result) => result.id === "claude-code")?.guidance).toEqual({
+        kind: "command",
+        command: "curl -fsSL https://claude.ai/install.sh | bash",
+      });
+      expect(payload.results.find((result) => result.id === "codex")?.guidance).toEqual({
+        kind: "command",
+        command: "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+      });
+    }
+  });
+
   test("ends with exactly one newline", () => {
     const output = render("darwin", {});
     expect(output.endsWith("}\n")).toBe(true);
