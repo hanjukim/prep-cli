@@ -16,7 +16,7 @@ once. `CONTEXT-MAP.md` says which of the two to read.
 The first thing a person runs. Not prep, but a bootstrap shell script that sits
 outside it (docs/adr/0009). Somebody who has never used a CLI has a chain to
 cross before reaching prep at all — a package manager, git, bun, Node, gh,
-Claude Code, and prep itself, and then, on the way to the project alone, a
+Claude Code, skillshare, and prep itself, and then, on the way to the project alone, a
 GitHub login and a git identity. prep cannot build the world that precedes it,
 so the script takes that place.
 
@@ -25,8 +25,10 @@ are left, and then, if it has one to clone, clones the prepared repository and
 runs `prep setup` in it. Which repository that is is the one thing it cannot
 work out for itself, and **the script asks last, where the answer is used**, so
 the entry point stays the single line a person can be handed, `curl … | bash`,
-with nothing to paste onto the end of it and no environment variable pinned to
-the front. Asking last is what makes the question affordable: by then the
+with nothing to paste onto the end of it and nothing it needs pinned to the
+front. `SKILLSHARE_REPO` may go there, but only for a person who keeps a skills
+repository, and a run without it still ends at a ready machine
+(docs/adr/0033). Asking last is what makes the question affordable: by then the
 machine is built, so somebody who has no repository yet already holds
 everything a repository would have needed. Answering is optional, and this is
 the one question in the script whose refusal is an ending rather than a stop —
@@ -294,8 +296,8 @@ because without it nobody reads the guidance `prep setup` seeds; a marketplace
 has no such claim, and it is somebody else's file whose schema moves. A run that
 lost a whole machine to one is what that costs, and it happened. skillshare,
 which brings the skills the harness runs with, is installed like gh and stops
-the run when it fails, because it is a pinned release checked against its own
-checksums. Its `init` is a gap: it reaches the person's own skills repository,
+the run when it fails, because it is a pinned release: checked against its own checksums on Linux,
+brew's formula on macOS. Its `init` is a gap: it reaches the person's own skills repository,
 and runs only when `SKILLSHARE_REPO` names one (docs/adr/0033).
 
 **Only the script changes the machine.** prep starts nothing but the fixed

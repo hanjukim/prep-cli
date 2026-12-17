@@ -15,8 +15,8 @@
 # there, and going without one ends the run at a machine that is ready.
 #
 # Somebody who has never opened a terminal has a chain to cross before prep can
-# run at all: a package manager, git, bun, Node, gh, Claude Code, and prep
-# itself — and then, on the way to the project alone, a GitHub login and a git
+# run at all: a package manager, git, bun, Node, gh, Claude Code, skillshare,
+# and prep itself — and then, on the way to the project alone, a GitHub login and a git
 # identity. prep cannot build the world that precedes it, so this script takes
 # that place. It opens the chain, then hands
 # the rest back to prep — `prep chef --json` names a command for every gap that
@@ -43,6 +43,9 @@
 #     carrying a dependency and performing an authentication are different
 #     things, and a browser login cannot be carried. The script stops in front of
 #     it and hands it over.
+#   - skillshare is a link, because it is how the skills a harness works with
+#     arrive (docs/adr/0033). Initialising it is a gap: it needs a skills
+#     repository only a person can name.
 #
 # Running it twice is safe, and stopping is cheap for the same reason. Every
 # install is guarded by whether the binary is already here, every clone by
@@ -111,7 +114,7 @@ BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"
 
 # Where the run leaves a file the terminal that started it can read, since that
 # is the one terminal no rc reaches (docs/adr/0024). ~/.local/share is where
-# this script already parks what it installs — the Node and gh trees — and it is
+# this script already parks what it installs — the Node, gh and skillshare trees — and it is
 # not $PREP_DIR, which is a git clone this would leave an untracked file in.
 PREP_SHARE="${PREP_SHARE:-$HOME/.local/share/prep}"
 
@@ -357,7 +360,7 @@ install_tarball() {
 #
 # This is the one place that closes that half, for every renamed tool at once and
 # whatever apt did with it. The link lands in ~/.local/bin — the
-# directory install_tarball above already links Node, gh and Claude Code into,
+# directory Node, gh, skillshare and Claude Code already land in,
 # exported for this run and written into a shell rc for the ones after it. The
 # script decides where a file goes and prep decides what is missing, which is the
 # split every step here holds to (docs/adr/0009).
@@ -928,7 +931,7 @@ if [ "$PLATFORM" = "macos" ]; then
 else
   # apt is already the system here, so there is nothing to install before it.
   have apt-get ||
-    fail "No apt-get, so this is not a Debian-family system. Install git, bun, Node, gh and Claude Code with your own package manager, then run: prep chef"
+    fail "No apt-get, so this is not a Debian-family system. Install git, bun, Node, gh, Claude Code and skillshare with your own package manager, then run: prep chef"
 
   # unzip and curl are what the bun and Claude Code installers download through;
   # a minimal image carries neither. xz-utils is what tar needs to open the Node
@@ -1008,7 +1011,7 @@ step "4/10 node"
 # behind then refuses to start. Node comes first, or the chain ends one step
 # short of its destination (docs/adr/0017).
 
-# Node, gh and Claude Code all land in ~/.local/bin, which a fresh shell does
+# Node, gh, Claude Code and skillshare all land in ~/.local/bin, which a fresh shell does
 # not carry. Exporting it once here serves steps 5 and 6 as well
 # (docs/adr/0013, PATH). The export covers this run; the rc files cover the
 # shells that come after it, including the one a person runs the GitHub login in
@@ -1077,7 +1080,7 @@ GH_BIN="$(command -v gh)"
 # 6. Claude Code
 # ---------------------------------------------------------------------------
 
-step "6/10 Claude Code"
+step "6/10 Claude Code and skillshare"
 
 # Step 4 exported ~/.local/bin already, which would be enough for the question
 # below to see a claude an earlier run installed — enough, and resting on the
@@ -1136,8 +1139,8 @@ install_gap claude plugin marketplace add anthropics/claude-plugins-official
 # ~/.claude exists by now.
 #
 # The binary is installed the way gh is, and like gh a failure stops the run:
-# it is a pinned release checked against its own checksum file, not a file
-# whose schema moves under it.
+# it is a pinned release checked against its own checksum file on Linux and
+# brew's formula on macOS, not a file whose schema moves under it.
 if have skillshare; then
   echo "skillshare is already here."
 elif [ "$PLATFORM" = "macos" ]; then

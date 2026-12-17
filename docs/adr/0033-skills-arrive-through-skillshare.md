@@ -75,7 +75,8 @@ from a repository the run was given.**
 - **The install stops the run and the init does not.** A marketplace is a gap
   because it is somebody else's file and its schema moves; a real run once lost
   a machine to one. skillshare's binary is not that: it is a pinned release
-  checked against its own checksums, the same as gh, so it gets the same
+  (checked against its own checksums on Linux, brew's formula on macOS), the
+  same as gh, so it gets the same
   handling as gh. The init
   talks to somebody's repository over their credentials, and that is the part
   that can fail for reasons outside the run.
