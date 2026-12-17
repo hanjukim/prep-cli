@@ -14,7 +14,7 @@ Gaps (5)
   ✗ zoxide       directory jump    brew install zoxide
   ✗ gh           GitHub CLI        brew install gh
   ✗ eza          ls replacement    brew install eza
-  ✗ codex        Codex agent CLI   brew install --cask codex
+  ✗ codex        Codex agent CLI   curl -fsSL https://chatgpt.com/codex/install.sh | sh
 
 5 gaps. Run the commands above yourself.
 "
@@ -69,7 +69,7 @@ Gaps (5)
   ✗ zoxide       directory jump    sudo apt install -y zoxide
   ✗ gh           GitHub CLI        sudo apt install -y gh
   ✗ eza          ls replacement    sudo apt install -y eza
-  ✗ codex        Codex agent CLI   Install it yourself — no package manager carries it  https://github.com/openai/codex
+  ✗ codex        Codex agent CLI   curl -fsSL https://chatgpt.com/codex/install.sh | sh
 
 5 gaps. Run the commands above yourself.
 "
@@ -104,7 +104,7 @@ Gaps (5)
   ✗ zoxide       directory jump
   ✗ gh           GitHub CLI
   ✗ eza          ls replacement
-  ✗ codex        Codex agent CLI   Install it yourself — no package manager carries it  https://github.com/openai/codex
+  ✗ codex        Codex agent CLI
 
 5 gaps. Install apt first.
 "

@@ -150,8 +150,8 @@ export function renderHuman(input: HumanReportInput): string {
   }
 
   // Only send somebody to "the commands above" when a command is actually up
-  // there. A gap list of nothing but manual guidance — harnesses, say — has
-  // none, and pointing at commands that are not on the screen reads as a bug.
+  // there. A gap list of nothing but manual guidance has none, and pointing at
+  // commands that are not on the screen reads as a bug.
   const showsCommands =
     !suppressCommands && gaps.some((row) => row.result.guidance?.kind === "command");
 

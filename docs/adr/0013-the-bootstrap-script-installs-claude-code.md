@@ -1,20 +1,19 @@
 # ADR-0013: The bootstrap script installs Claude Code
 
 **Date:** 2026-08-01
-**Sources:** ADR-0009, `https://code.claude.com/docs/en/setup`
+**Sources:** ADR-0009, `https://code.claude.com/docs/en/setup`,
+`https://developers.openai.com/codex/cli`
 
 ## Context
 
 ADR-0009 keeps the tool list outside the script: `prep chef --json` names a
-command for each gap and the script runs it. The harness would arrive that way,
-as one gap among many.
+command for each gap and the script runs it. A harness does not arrive that way.
+chef reports a missing one among the gaps, but the gap reader drops every
+harness id, so what chef prints for it is advice to a person. Left to that
+route, the chain would end without one.
 
-On Linux that link does not exist. The harness entry in `registry.ts` is
-`kind: "manual"` there, so the contract hands the script a documentation URL and
-nothing to run. The chain stops one step short of where it was going.
-
-The break lands on the destination itself. Somebody crosses this chain in order
-to work in a harness. A bootstrap that ends without one has not partly
+The break would land on the destination itself. Somebody crosses this chain in
+order to work in a harness. A bootstrap that ends without one has not partly
 succeeded — it has failed.
 
 ## Decision
@@ -28,11 +27,11 @@ native installer, and does not go through the registry for it.**
    script holds that string itself rather than reading it out of `--json`.
 3. **Codex is not in the chain.** chef reports it as a gap and a person
    installs it.
-4. **The registry keeps its own harness entry.** chef prints it for anybody not
-   running the script, and for Codex. The script never reads it, so the same
-   tool has two install routes on purpose: one opens the chain, the other is
-   advice the report prints. If the vendor moves either route, both need
-   editing.
+4. **The registry keeps its own harness entry, with the same command.** chef
+   prints the native installer for anybody not running the script, and Codex's
+   own installer for Codex. The script never reads the registry, so the Claude
+   Code line is held in two places, the script and the registry. If the vendor
+   moves it, both need editing.
 5. **Login is handed back.** The first `claude` run authenticates through a
    browser, which the script cannot do for anybody. It installs, then names
    login as the step that is left.
@@ -59,7 +58,7 @@ native installer, and does not go through the registry for it.**
   success and `claude` is not on PATH, so the chain breaks silently. It was
   dropped for that.
 - **The brew cask.** It does not auto-update, and it exists only on macOS. It
-  was dropped for both.
+  was dropped for both, from the script and from what chef prints.
 
 ## Consequences
 
