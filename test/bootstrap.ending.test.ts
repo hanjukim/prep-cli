@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
  * executed, because sourcing the script installs a machine the moment it is
  * read.
  *
- * The rule they are held to is one next action (`scripts/CONTEXT.md`).
+ * The rule they are held to is one **next action** (`GLOSSARY.md`).
  * Whatever else a run prints, exactly one thing is the thing to do next, and it
  * stands apart from the reference under it.
  */
@@ -172,8 +172,9 @@ describe("tools this run could not give their own name", () => {
 });
 
 // skillshare is installed at step 5 and initialised only from a repository the
-// run was given (scripts/CONTEXT.md). A run given none ends with the command that
-// does it, the repository left for the person to fill in.
+// run was given (the step 5 comment in scripts/bootstrap.sh). A run given none
+// ends with the command that does it, the repository left for the person to
+// fill in.
 describe("a skills repository nobody named", () => {
   const ending = closing({ skillsUnnamed: true });
 

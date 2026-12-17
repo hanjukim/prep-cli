@@ -89,17 +89,15 @@ describe("nothing that runs still says doctor", () => {
  * Two documents name `doctor` on purpose: the glossary entry that says the two
  * words are one thing, and the line in `README.md` that tells somebody whose
  * notes hold the old command why it stopped working. Every other published
- * document either never had the word or has finished with it — the script's own
- * glossary included, which is the one most likely to drift, since it borrows
- * prep's vocabulary rather than defining it (`CONTEXT-MAP.md`).
+ * document either never had the word or has finished with it.
  */
 describe("the old word survives in prose only where it is explained", () => {
-  const prose = [...new Bun.Glob("*.md").scanSync(".")].concat("scripts/CONTEXT.md");
+  const prose = [...new Bun.Glob("*.md").scanSync(".")];
 
   const holding = prose.filter((path) => /doctor/i.test(readFileSync(path, "utf8")));
 
   test("only the glossary entry and the README line keep it", () => {
-    expect(holding.toSorted()).toEqual(["CONTEXT.md", "README.md"]);
+    expect(holding.toSorted()).toEqual(["GLOSSARY.md", "README.md"]);
   });
 
   test("and each keeps it while naming the word that replaced it", () => {
