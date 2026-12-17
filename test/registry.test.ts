@@ -185,8 +185,8 @@ describe("registry", () => {
   // A renamed tool's guidance is the install command for its package and
   // nothing else. What the package calls the executable is recorded beside it,
   // and one step of the bootstrap script turns that into a name that answers —
-  // for every renamed tool at once, in the directory the script owns
-  // (docs/adr/0025). A command carrying a link would also be a command a person
+  // for every renamed tool at once, in the directory the script owns.
+  // A command carrying a link would also be a command a person
   // cannot paste without leaving a variable set in their shell.
   test("a renamed binary's guidance installs the package and says nothing about a link", () => {
     const renamed = all().flatMap((spec) => {
@@ -206,7 +206,7 @@ describe("registry", () => {
 
   // The registry is static data, and where a name lands is the bootstrap
   // script's ground. A table naming ~/.local/bin would move whenever the script
-  // moved its links (docs/adr/0002, docs/adr/0025).
+  // moved its links.
   test("no install command names a directory the bootstrap script owns", () => {
     for (const spec of all()) {
       for (const platform of PLATFORMS) {

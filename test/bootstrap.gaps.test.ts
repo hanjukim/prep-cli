@@ -40,7 +40,7 @@ describe("installCommands", () => {
 
   // A machine holding batcat alone still has the gap, and what closes it here is
   // the package. The name it is called by is the link step's, after these
-  // commands have run (docs/adr/0025).
+  // commands have run.
   test("carries the package command for a binary the distribution renamed", () => {
     const commands = installCommands(
       chef("linux", { apt: "/usr/bin/apt", batcat: "/usr/bin/batcat", fdfind: "/usr/bin/fdfind" }),
@@ -92,7 +92,7 @@ describe("installCommands", () => {
   });
 
   // The pass key divides on who closes a thing: the script closes gaps, a
-  // person closes pass items (docs/adr/0026). The reader never opens the key,
+  // person closes pass items (**pass** in CONTEXT.md). The reader never opens the key,
   // so `gh auth login` cannot leak into the commands the script runs.
   test("reads a report carrying the pass key exactly as one without it", () => {
     const specs = all();

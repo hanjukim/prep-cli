@@ -136,8 +136,8 @@ function produce<T>(make: () => T): T {
 /**
  * Reads the machine for the harnesses.
  *
- * One `which` per registry entry. Nothing prep writes depends on the answer
- * (docs/adr/0031) — it decides which command the footer offers for handing the
+ * One `which` per registry entry. Nothing prep writes depends on the answer —
+ * it decides which command the footer offers for handing the
  * project over, and it is read here so the footer never reads PATH itself.
  */
 function harnessPresence(which: WhichFn): HarnessPresence[] {
@@ -149,7 +149,7 @@ function harnessPresence(which: WhichFn): HarnessPresence[] {
  *
  * Two files, and both are prose: the guidance file, and the one line that sends
  * Claude Code to it. prep writes no permission file for any harness and changes
- * no settings file (docs/adr/0031). The type decides only which plugins are
+ * no settings file. The type decides only which plugins are
  * named in the report.
  *
  * Only an unusable path, an unreadable file, or a failed write throws.

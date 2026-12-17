@@ -43,6 +43,16 @@ front of the login, because a browser login cannot be performed on somebody's
 behalf, and running it again picks up where it stopped. A run that names no
 project meets neither.
 
+The script also installs [skillshare](https://github.com/runkids/skillshare),
+which keeps your skills in one git repository and links them into Claude Code.
+Name that repository ahead of the run and the script sets skillshare up from it:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/hanjukim/prep-cli/main/scripts/bootstrap.sh | SKILLSHARE_REPO="<skills repo url>" bash
+```
+
+Without it, the run ends with the `skillshare init` command to run yourself.
+
 On a machine that already has bun, prep runs straight from a clone:
 
 ```sh
@@ -70,7 +80,7 @@ directory.
 `chef` was called `doctor`, and the old spelling is not accepted — there is one
 name per thing here. The register is a kitchen's, which is what makes the report's
 own vocabulary read: prep is the work before service, and the **pass** is the
-shelf a finished plate waits on (`CONTEXT.md`, `docs/adr/0029`).
+shelf a finished plate waits on (`CONTEXT.md`, `docs/adr/0027`).
 
 Exit codes are read off what the run did, and an observation is kept apart from
 a failure:
@@ -99,9 +109,9 @@ And one thing it reports without writing:
 **No permission file.** prep used to write `.claude/settings.json` and
 `.codex/config.toml`, and merge into a settings file that already stood. It
 stopped: following two vendors' permission schemas cost more than a file a
-person edits by hand from the second day on was worth (`docs/adr/0031`). A
-project starts at each harness's own defaults, and files an earlier prep wrote
-are left where they are.
+person edits by hand from the second day on was worth (**setup** in
+`CONTEXT.md`). A project starts at each harness's own defaults, and files an
+earlier prep wrote are left where they are.
 
 ## Where the reasoning lives
 
@@ -113,11 +123,6 @@ are left where they are.
 - **`AGENTS.md`** — what an agent working in this repository reads first.
 - **`CONTRIBUTING.md`** — how to run the checks, how the two documents above are
   kept, and where a new decision goes.
-
-This repository starts from a single commit. The commits that got the tool here,
-and the issues that drove them, stay on the self-hosted instance it was built on
-— which is why a `#N` in a record resolves nowhere here (`docs/adr/0018`,
-`docs/adr/0019`).
 
 ## License
 

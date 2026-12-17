@@ -170,7 +170,7 @@ export function renderHuman(input: HumanReportInput): string {
 /**
  * The last line: what is left, and who does it.
  *
- * Always the person. prep closes no gap on any path (docs/adr/0010), so the
+ * Always the person. prep closes no gap on any path, so the
  * sentence counts what is outstanding and hands all of it back — there is no
  * case where part of the work was already spent by the time this is read.
  */

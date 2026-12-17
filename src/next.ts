@@ -6,7 +6,7 @@ import type { HandoffResult, HarnessPresence, NextStep, SetupOutcome } from "./t
  *
  * The report already tells a person what happened. This tells them what to do
  * with it, in the same intervention level chef holds to: a verified command,
- * shown, never run (docs/adr/0010). prep executes none of these.
+ * shown, never run. prep executes none of these.
  *
  * Each project-side step is here because something in the outcome asked for
  * it. The machine check is the exception: what a machine still owes a person
@@ -36,7 +36,7 @@ const CHEF = "prep chef";
  *
  * With none installed there is nothing to paste, so the step becomes getting a
  * harness — which is chef's scope, and chef names what closes the gap
- * without closing it (docs/adr/0010).
+ * without closing it.
  */
 function harnessStep(present: readonly HarnessPresence[]): NextStep {
   const installed = new Set(present.filter((row) => row.installed).map((row) => row.id));

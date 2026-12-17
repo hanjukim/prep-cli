@@ -5,14 +5,14 @@
  * their own. `fd-find` installs `fdfind`, and `bat` installs `batcat`, because
  * both names were taken by packages that were there first. Installing the
  * package leaves a machine that holds the tool and answers to nothing anybody
- * types, so `prep chef` reports it as a gap like any other (docs/adr/0023) and
+ * types, so `prep chef` reports it as a gap like any other and
  * something has to put the name there.
  *
  * That something is one step of the bootstrap script, and this is what it reads:
  * a `prep chef --json` report in, one pair per line out — the name a machine
  * owes, and the name this platform's package ships it under. Both names come off
- * the registry entry, so a third tool renamed one day needs nothing written here
- * (docs/adr/0025).
+ * the registry entry, so a third tool renamed one day needs nothing written
+ * here.
  *
  * Where the shipped name actually is on disk is not answered here. This reads a
  * report taken before the installs ran, and the path only exists after them; the

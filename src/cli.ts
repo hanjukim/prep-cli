@@ -21,7 +21,7 @@ export type RunDeps = {
    */
   which?: WhichFn;
   /**
-   * How chef asks the fixed read-only pass checks (docs/adr/0026). Tests
+   * How chef asks the fixed read-only pass checks. Tests
    * replace it the way they replace `which`, so no test starts a real process.
    */
   check?: CheckFn;
@@ -173,9 +173,8 @@ async function chef(deps: RunDeps, options: ChefOptions): Promise<RunResult> {
   const specs = all();
   const which = deps.which ?? bunWhich;
   // A read on every path, and beyond the PATH reads only the fixed pass checks
-  // below (docs/adr/0010, narrowed by docs/adr/0026). chef asks no question,
-  // so there is no interactive branch: a run reading from a pipe and a run at a
-  // terminal do the same work.
+  // below. chef asks no question, so there is no interactive branch: a run
+  // reading from a pipe and a run at a terminal do the same work.
   const results = checkAll(specs, platform, which);
 
   // The pass rows for a harness are asked only where the harness is, read off

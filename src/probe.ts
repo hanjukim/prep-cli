@@ -7,9 +7,9 @@ import type { CheckResult, Platform, ToolSpec, WhichFn } from "./types.ts";
  * subprocess, so there is no side effect like a `--version` call, and no added
  * dependency. **Whether a tool is there is the whole of what is asked here.**
  * Whether it is usable — an account behind it, an identity set — is a **pass**
- * item, and `pass.ts` asks those, because they cannot be answered off PATH
- * (docs/adr/0026 narrows docs/adr/0010). So this file is no longer the only
- * reader of the machine, and it is still the only one that reads it for free.
+ * item, and `pass.ts` asks those, because they cannot be answered off PATH and
+ * no file answers them honestly. So this file is no longer the only reader of
+ * the machine, and it is still the only one that reads it for free.
  *
  * Nothing in either place changes the machine, so every path through chef is a
  * read.
@@ -41,7 +41,7 @@ export function check(spec: ToolSpec, platform: Platform, which: WhichFn = bunWh
 
   // Read out of the table rather than looked up. What the shipped name resolves
   // to is asked where the link is made, on a machine the installs have already
-  // run over (docs/adr/0025), and a second lookup here would answer for the
+  // run over, and a second lookup here would answer for the
   // machine as it stood before them.
   return {
     id: spec.id,

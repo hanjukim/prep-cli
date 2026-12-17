@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
  * Where the GitHub login falls in the bootstrap script.
  *
  * The login belongs to the clone that needs it, so it lives inside the project
- * step and a run that names no project never meets it (docs/adr/0021). That is
+ * step and a run that names no project never meets it (docs/adr/0017). That is
  * a property of the script's shape rather than of any one function, so it is
  * read off the text: nothing between the first step and the project step may
  * ask GitHub for an account.
@@ -85,7 +85,7 @@ describe("the machine is built without an account", () => {
 /**
  * The ending asked `gh auth status` and `git config --get` in its own shell, to
  * decide what it said about each. prep reads both now, as **pass** items
- * (docs/adr/0026), so the ending asks neither and points at the command that
+ * (**pass** in CONTEXT.md), so the ending asks neither and points at the command that
  * does (docs/adr/0027).
  *
  * Both reads survive, and only where they are about this run: the project step

@@ -180,7 +180,7 @@ describe("the JSON contract", () => {
   });
 
   // The shipped name is what a reader outside prep pairs the canonical one with,
-  // so it is carried out rather than spent inside a command (docs/adr/0025).
+  // so it is carried out rather than spent inside a command.
   test("the shipped name rides along on the platform that renames, and nowhere else", () => {
     const linux = parse("linux", {}) as { results: { id: string; renamed: string | null }[] };
     expect(linux.results.find((result) => result.id === "fd")?.renamed).toBe("fdfind");

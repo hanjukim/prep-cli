@@ -10,9 +10,9 @@ import { readFileSync } from "node:fs";
  * by name and executed, because sourcing the script installs a machine the
  * moment it is read.
  *
- * The rule they are held to is one next action (docs/adr/0028). Whatever else a
- * run prints, exactly one thing is the thing to do next, and it stands apart
- * from the reference under it.
+ * The rule they are held to is one next action (`scripts/CONTEXT.md`).
+ * Whatever else a run prints, exactly one thing is the thing to do next, and it
+ * stands apart from the reference under it.
  */
 const SCRIPT = readFileSync(new URL("../scripts/bootstrap.sh", import.meta.url), "utf8");
 
@@ -64,6 +64,7 @@ function closing(options: {
   gaps?: string;
   links?: string;
   loggedIn?: boolean;
+  skillsUnnamed?: boolean;
 }): string {
   return run(
     ["login_shell", "env_line", "announce_next_action", "claude_login_note", "closing_message"],
@@ -74,6 +75,7 @@ function closing(options: {
       `gh() { return ${options.loggedIn ? 0 : 1}; }`,
       `FAILED_GAPS=${JSON.stringify(options.gaps ?? "")}`,
       `FAILED_LINKS=${JSON.stringify(options.links ?? "")}`,
+      `SKILLS_UNNAMED=${options.skillsUnnamed ? 1 : 0}`,
       "closing_message",
     ].join("\n"),
   );
@@ -213,8 +215,8 @@ describe("gaps that would not install", () => {
 });
 
 // The other list a run leaves behind: a tool this machine installed under
-// somebody else's name, which the script could not link back to its own
-// (docs/adr/0025). Both lists are about this run rather than about what always
+// somebody else's name, which the script could not link back to its own.
+// Both lists are about this run rather than about what always
 // holds, so they sit together at the top of the reference block.
 describe("tools this run could not give their own name", () => {
   const ending = closing({ projectReady: true, links: "  bat (this machine has no batcat)\n" });
@@ -226,6 +228,23 @@ describe("tools this run could not give their own name", () => {
 
   test("are left out entirely when every link landed", () => {
     expect(closing({ projectReady: true })).not.toInclude("installed under another name");
+  });
+});
+
+// skillshare is installed at step 6 and initialised only from a repository the
+// run was given (scripts/CONTEXT.md). A run given none ends with the command that
+// does it, the repository left for the person to fill in.
+describe("a skills repository nobody named", () => {
+  const ending = closing({ projectReady: true, skillsUnnamed: true });
+
+  test("is handed over as the init command, under reference", () => {
+    const command = 'skillshare init --remote "<skills repo url>" --git-root root';
+    expect(reference(ending)).toInclude(command);
+    expect(beforeReference(ending)).not.toInclude("skillshare");
+  });
+
+  test("is not mentioned when skillshare was already set up or was given one", () => {
+    expect(closing({ projectReady: true })).not.toInclude("skillshare");
   });
 });
 

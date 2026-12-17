@@ -33,7 +33,7 @@ inside a module has crossed a seam that exists on purpose — take the boundary 
 an argument instead. One suite is the exception on purpose: the spawn
 boundary's own tests in `test/pass.test.ts` start real processes — `true`,
 `false`, `sleep`, never a real `gh`, `claude` or `codex` — because a fake
-cannot vouch for the one module allowed to spawn (docs/adr/0026).
+cannot vouch for the one module allowed to spawn (**pass** in `CONTEXT.md`).
 
 The report snapshots in `test/__snapshots__/` hold the exact prose a person
 sees. Wording is part of the output, so a deliberate change to it updates the
@@ -49,20 +49,41 @@ Two documents carry the design, and neither is a changelog.
   — prep's at the root and the bootstrap script's in `scripts/` — and
   `CONTEXT-MAP.md` says which one a term belongs in. A term that the script uses
   and prep does not goes in the script's.
-- **`docs/adr/`** holds one record per decision, numbered in the order the
-  decisions were made. A record is not edited into agreement with a later one.
-  When a decision is narrowed or replaced, the new record makes the argument and
-  the old record's **Status** line says what happened to it, so a reader who
-  lands on the old page is never told the opposite of what holds today.
+- **`docs/adr/`** holds one record per decision: why it was made, since the
+  code already says what it is. Every page states what holds today and nothing
+  else. A record carries no change history and no Status line: a record in the
+  folder is in force, and one that is not is deleted. git keeps what it said.
 
-Add a record when a choice would otherwise have to be re-argued from scratch by
-whoever meets it next. Ordinary work does not need one.
+**A record has to clear a bar.** All three must hold:
+
+1. **Hard to reverse.** Changing your mind later costs something real.
+2. **Surprising without context.** A reader looking at the code would wonder
+   why it was done this way.
+3. **The result of a real trade-off.** There were alternatives, and one was
+   picked for reasons.
+
+A decision that misses any of them gets no record. The commit message and the
+`CONTEXT.md` entry it changes answer it, and a record already in the folder
+that misses one is deleted.
+
+**When a decision changes, the old record goes.** A new record states the new
+decision and lists the old approach under **Considered Options** — "we did
+this, and dropped it, because…" — and the old record is deleted in the same
+commit. When only part of a record has changed, the record is edited to state
+what still holds, and the part that went is told in the new record's
+Considered Options. Either way, no page is left saying what no longer holds,
+and nothing in the folder narrates how it got there: `git log -- docs/adr/` does.
+
+**A number is not reused.** The next record takes one past the highest number
+ever used, so a citation in git history names one record.
 
 **A change that removes a concept owes a search.** When a diff deletes a module,
-a type or a term, search what is left — source comments, `scripts/`, both
-`CONTEXT.md` files — for the deleted names and for the words that described
-them, and put what the search found in the review. A comment that still
-describes the removed thing compiles and passes, so no check will find it.
+a type, a term or a record, search what is left — source comments, `scripts/`,
+both `CONTEXT.md` files, the other records — for the deleted names and for the
+words that described them, and put what the search found in the review. A
+citation of a deleted record moves to the record that holds the decision now,
+or goes. A comment that still describes the removed thing compiles and passes,
+so no check will find it.
 
 ## Language
 
@@ -92,6 +113,4 @@ what it deliberately leaves alone. The types in use are `feat`, `fix`,
 ## Issues
 
 `docs/agents/issue-tracker.md` names the tracker — this repository's GitHub
-issues, worked with `gh` — and gives the commands for it. Every `#N` in this
-repository's records is a number on the instance the project was built on
-first, and resolves nowhere here (`docs/adr/0019`).
+issues, worked with `gh` — and gives the commands for it (`docs/adr/0020`).

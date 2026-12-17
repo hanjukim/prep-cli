@@ -15,13 +15,13 @@
 # there, and going without one ends the run at a machine that is ready.
 #
 # Somebody who has never opened a terminal has a chain to cross before prep can
-# run at all: a package manager, git, bun, Node, gh, Claude Code, and prep
-# itself — and then, on the way to the project alone, a GitHub login and a git
+# run at all: a package manager, git, bun, Node, gh, Claude Code, skillshare,
+# and prep itself — and then, on the way to the project alone, a GitHub login and a git
 # identity. prep cannot build the world that precedes it, so this script takes
 # that place. It opens the chain, then hands
 # the rest back to prep — `prep chef --json` names a command for every gap that
 # is left and this script runs it. The tool list lives in the registry and never
-# here (docs/adr/0009 decision 3).
+# here (docs/adr/0009 decision 2).
 #
 # The chain carries what the destination needs at run time, which is more than
 # the destination's own installer knows about (docs/adr/0017):
@@ -38,11 +38,14 @@
 #     on the branch that has such a repository to clone: prep's own clone stopped
 #     needing one when this repository was published (docs/adr/0020), so the
 #     login sits inside step 9, after the project has been named, rather than
-#     ahead of everything (docs/adr/0021). A run that names no project meets no
+#     ahead of everything (docs/adr/0017). A run that names no project meets no
 #     login at all. The login itself is a person's step, not this script's:
 #     carrying a dependency and performing an authentication are different
 #     things, and a browser login cannot be carried. The script stops in front of
 #     it and hands it over.
+#   - skillshare is a link, because it is how the skills a harness works with
+#     arrive. Initialising it is a gap: it needs a skills repository only a
+#     person can name.
 #
 # Running it twice is safe, and stopping is cheap for the same reason. Every
 # install is guarded by whether the binary is already here, every clone by
@@ -52,10 +55,9 @@
 set -Eeuo pipefail
 
 # Where prep itself is cloned from and kept. This is the repository the project
-# is developed in (docs/adr/0019); the instance it was built on first is
-# reachable inside one network only, and never by whoever runs this script. It
-# is public (docs/adr/0020), so this clone asks nothing of an account at all —
-# the project clone in step 9 is what still may (docs/adr/0021).
+# is developed in, and it is public (docs/adr/0020), so this clone asks nothing
+# of an account at all — the project clone in step 9 is what still may
+# (docs/adr/0017).
 PREP_REPO="${PREP_REPO:-https://github.com/hanjukim/prep-cli.git}"
 PREP_DIR="${PREP_DIR:-$HOME/.prep-cli}"
 
@@ -70,9 +72,19 @@ SCRIPT_URL="${SCRIPT_URL:-https://raw.githubusercontent.com/hanjukim/prep-cli/ma
 # PREPARED_REPO is how a run answers ahead of the question — a fork, a test VM
 # or a run with no terminal sets it and step 9 does not ask. PROJECT_DIR names
 # where the clone lands, and a run that sets it alone is still asked which
-# repository to put there (docs/adr/0015).
+# repository to put there.
 PREPARED_REPO="${PREPARED_REPO:-}"
 PROJECT_DIR="${PROJECT_DIR:-}"
+
+# The git repository a person keeps their skills in. Step 6 hands it to
+# `skillshare init`, which pulls the skills and links them into every harness it
+# finds. Like the project repository it is somebody's own and this script
+# cannot know it; unlike that one it is not asked for, because its remote is
+# usually an SSH url needing a key this machine may not hold yet and a machine
+# without it still works, so a question would only slow every run. A run that
+# sets it gets skillshare initialised from it, and a run that does not ends
+# with the init command printed, the repository left for the person to fill in.
+SKILLSHARE_REPO="${SKILLSHARE_REPO:-}"
 
 # The vendor's native installer. One command covers macOS, Linux and WSL, it
 # wants neither sudo nor a package manager, and it auto-updates (docs/adr/0013).
@@ -90,6 +102,11 @@ NODE_DIST="https://nodejs.org/dist/${NODE_VERSION}"
 GH_VERSION="2.97.0"
 GH_DIST="https://github.com/cli/cli/releases/download/v${GH_VERSION}"
 
+# skillshare is pinned the same way on Linux, for the same reason; macOS takes
+# brew's, as it does for Node and gh.
+SKILLSHARE_VERSION="0.38.6"
+SKILLSHARE_DIST="https://github.com/runkids/skillshare/releases/download/v${SKILLSHARE_VERSION}"
+
 # Where bun installs, which is also where bun's `link` puts prep in step 7. It
 # is settled here rather than at step 3 because the messages this script hands
 # back name the directory, and one of them is printed by a run that stops before
@@ -98,7 +115,7 @@ BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"
 
 # Where the run leaves a file the terminal that started it can read, since that
 # is the one terminal no rc reaches (docs/adr/0024). ~/.local/share is where
-# this script already parks what it installs — the Node and gh trees — and it is
+# this script already parks what it installs — the Node, gh and skillshare trees — and it is
 # not $PREP_DIR, which is a git clone this would leave an untracked file in.
 PREP_SHARE="${PREP_SHARE:-$HOME/.local/share/prep}"
 
@@ -107,7 +124,7 @@ PREP_SHARE="${PREP_SHARE:-$HOME/.local/share/prep}"
 # This script ends by asking a person to do one thing, and the first line of it
 # is the file that gives their terminal the tools. That block is printed among a
 # screen of install output they have just watched scroll by, and everything here
-# exists to keep it from being scrolled past (docs/adr/0024, docs/adr/0028).
+# exists to keep it from being scrolled past (docs/adr/0024).
 #
 # A run whose output is a file or a pipe gets none of it, because escape codes
 # in a log are noise rather than emphasis, and NO_COLOR is honoured because
@@ -185,7 +202,7 @@ fail() {
 # install that belongs here and then drives somebody else's copy: a real run did
 # exactly that, ran the Windows shim under the Linux node this script had just
 # put on PATH, and reached the plugin step with a Claude Code too old to read the
-# marketplace it was handed (docs/adr/0022). Every tool in the chain is exposed
+# marketplace it was handed. Every tool in the chain is exposed
 # to this, not only that one, so the rule lives here rather than at one step.
 have() {
   local path
@@ -288,9 +305,9 @@ ask_optional() {
     fail "The terminal closed before that question was answered."
 }
 
-# Node and gh arrive on Linux the same way: a vendor tarball, a checksum file
-# published beside it, and an unpack into a versioned directory under
-# ~/.local/share with symlinks into ~/.local/bin. No sudo, no distribution
+# Node, gh and skillshare arrive on Linux the same way: a vendor tarball, a
+# checksum file published beside it, and an unpack into a versioned directory
+# under ~/.local/share with symlinks into ~/.local/bin. No sudo, no distribution
 # repository, no version manager (docs/adr/0017).
 #
 #   $1 what to call it in a message
@@ -298,10 +315,12 @@ ask_optional() {
 #   $3 the URL the tarball comes from
 #   $4 the URL of the checksum file
 #   $5 the directory to unpack into
+#   $6 where the binaries sit inside the tarball. Node and gh wrap theirs in a
+#      top directory named for the release, and skillshare's lie at the top.
 #   rest: the binaries to link into ~/.local/bin
 install_tarball() {
-  local label="$1" file="$2" tarball_url="$3" sums_url="$4" home="$5"
-  shift 5
+  local label="$1" file="$2" tarball_url="$3" sums_url="$4" home="$5" bin="$6"
+  shift 6
 
   local tmp binary
   tmp="$(mktemp -d)"
@@ -324,11 +343,11 @@ install_tarball() {
   mkdir -p "$home" "$HOME/.local/bin"
   # GNU tar reads the compression off the file, so .tar.xz and .tar.gz are the
   # same call here.
-  tar -xf "$tmp/$file" -C "$home" --strip-components=1
+  tar -xf "$tmp/$file" -C "$home"
   rm -rf "$tmp"
 
   for binary in "$@"; do
-    ln -sf "$home/bin/$binary" "$HOME/.local/bin/$binary"
+    ln -sf "$home/$bin/$binary" "$HOME/.local/bin/$binary"
   done
 }
 
@@ -338,11 +357,11 @@ install_tarball() {
 # were taken by packages that were there first. The package is half of what a
 # finished machine holds and the name is the other half: `fd` and `bat` are what
 # a person types, what an alias expands to and what a prepared repository's own
-# scripts call (docs/adr/0023).
+# scripts call.
 #
 # This is the one place that closes that half, for every renamed tool at once and
-# whatever apt did with it (docs/adr/0025). The link lands in ~/.local/bin — the
-# directory install_tarball above already links Node, gh and Claude Code into,
+# whatever apt did with it. The link lands in ~/.local/bin — the
+# directory Node, gh, skillshare and Claude Code already land in,
 # exported for this run and written into a shell rc for the ones after it. The
 # script decides where a file goes and prep decides what is missing, which is the
 # split every step here holds to (docs/adr/0009).
@@ -602,7 +621,7 @@ env_line() {
 }
 
 # The one thing a finished run asks somebody to do, drawn so nobody scrolls past
-# it (docs/adr/0028).
+# it.
 #
 # A run reports several things and exactly one of them is the next action, so
 # that one is printed alone, above the heading that turns the rest into
@@ -645,7 +664,7 @@ github_slug() {
 # Whether a public repository is still where it says it is. prep's own is public
 # (docs/adr/0020) and this runs before any login, so the question goes to git
 # rather than to gh: gh makes no unauthenticated call at all, and answers even a
-# public `gh repo view` with "please run: gh auth login" (docs/adr/0021). What is
+# public `gh repo view` with "please run: gh auth login". What is
 # left to guard against once visibility is settled for everybody is a repository
 # that moved or was renamed, and git answers that without an account.
 #
@@ -666,7 +685,7 @@ and run this script again — everything installed so far stays installed."
 # a failed `git clone` runs together: nobody is signed in, and the account that
 # is signed in was never added to the organization. The second is the ordinary
 # case for somebody new, and it is a missing invitation rather than a broken
-# machine (docs/adr/0017).
+# machine.
 require_repo_access() {
   local slug="$1" url="$2" label="$3"
 
@@ -680,7 +699,7 @@ Everything installed so far stays installed, and the script skips it."
 }
 
 # The Claude Code login, in one wording, printed from both places that send
-# somebody to a browser (docs/adr/0028).
+# somebody to a browser.
 #
 # The first `claude` run authenticates through a browser, and no script can do
 # that for anybody. Neither can the GitHub login, and somebody already at a
@@ -706,7 +725,7 @@ MESSAGE
 # It is called from the project step and nowhere else. The project is the only
 # clone left that may need an account, so a run that names none never reaches
 # this, and neither does a project hosted anywhere but github.com
-# (docs/adr/0021).
+# (docs/adr/0017).
 #
 # `gh auth login` is a full-screen prompt that reads the terminal directly, and
 # this script is running from a pipe, so handing it /dev/tty is not enough — a
@@ -715,7 +734,7 @@ MESSAGE
 # things: the script installs gh and then hands the login to the person
 # (docs/adr/0009, docs/adr/0013 decision 5). It hands the Claude Code login over
 # in the same message, because this run ends here and one browser trip answers
-# both (docs/adr/0028).
+# both.
 require_github_login() {
   if gh auth status >/dev/null 2>&1; then
     echo "gh is already logged in."
@@ -771,7 +790,7 @@ $(claude_login_note)"
 # project hosted outside github.com reaches it with no login, and it asks
 # outright. A run that names no project never reaches it at all, and reads about
 # the identity from `prep chef` rather than from this script's ending, which
-# stopped deciding it (docs/adr/0021, docs/adr/0027).
+# stopped deciding it (docs/adr/0017, docs/adr/0027).
 ensure_git_identity() {
   local git_name git_email suggested_name suggested_email gh_id gh_login gh_user
 
@@ -844,16 +863,19 @@ case "$(uname -s)" in
   *) fail "This script runs on macOS and Debian-family Linux. uname says: $(uname -s)" ;;
 esac
 
-# Node and gh each publish one build per architecture and each spells the names
-# its own way. uname is read once here and both spellings come off it.
+# Node, gh and skillshare each publish one build per architecture and each
+# spells the names its own way. uname is read once here and every spelling comes
+# off it.
 case "$(uname -m)" in
   x86_64 | amd64)
     NODE_ARCH="x64"
     GH_ARCH="amd64"
+    SKILLSHARE_ARCH="amd64"
     ;;
   arm64 | aarch64)
     NODE_ARCH="arm64"
     GH_ARCH="arm64"
+    SKILLSHARE_ARCH="arm64"
     ;;
   *) fail "This chain needs a 64-bit x86 or ARM machine. uname says: $(uname -m)" ;;
 esac
@@ -905,12 +927,12 @@ if [ "$PLATFORM" = "macos" ]; then
   # `brew install gh`. Step 8 does not need it — a gap command runs as
   # `bash -c "$command" </dev/null`, so brew has nobody to ask there — but the
   # answer belongs to the run rather than to two call sites, and step 8 stays
-  # covered whatever prep composes for it later (docs/adr/0009 decision 3).
+  # covered whatever prep composes for it later (docs/adr/0009 decision 2).
   export HOMEBREW_NO_ASK=1
 else
   # apt is already the system here, so there is nothing to install before it.
   have apt-get ||
-    fail "No apt-get, so this is not a Debian-family system. Install git, bun, Node, gh and Claude Code with your own package manager, then run: prep chef"
+    fail "No apt-get, so this is not a Debian-family system. Install git, bun, Node, gh, Claude Code and skillshare with your own package manager, then run: prep chef"
 
   # unzip and curl are what the bun and Claude Code installers download through;
   # a minimal image carries neither. xz-utils is what tar needs to open the Node
@@ -990,7 +1012,7 @@ step "4/10 node"
 # behind then refuses to start. Node comes first, or the chain ends one step
 # short of its destination (docs/adr/0017).
 
-# Node, gh and Claude Code all land in ~/.local/bin, which a fresh shell does
+# Node, gh, Claude Code and skillshare all land in ~/.local/bin, which a fresh shell does
 # not carry. Exporting it once here serves steps 5 and 6 as well
 # (docs/adr/0013, PATH). The export covers this run; the rc files cover the
 # shells that come after it, including the one a person runs the GitHub login in
@@ -1015,6 +1037,7 @@ else
     "${NODE_DIST}/node-${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz" \
     "${NODE_DIST}/SHASUMS256.txt" \
     "$HOME/.local/share/node/${NODE_VERSION}" \
+    "node-${NODE_VERSION}-linux-${NODE_ARCH}/bin" \
     node npm npx
 fi
 
@@ -1039,6 +1062,7 @@ else
     "${GH_DIST}/gh_${GH_VERSION}_linux_${GH_ARCH}.tar.gz" \
     "${GH_DIST}/gh_${GH_VERSION}_checksums.txt" \
     "$HOME/.local/share/gh/${GH_VERSION}" \
+    "gh_${GH_VERSION}_linux_${GH_ARCH}/bin" \
     gh
 fi
 
@@ -1057,7 +1081,7 @@ GH_BIN="$(command -v gh)"
 # 6. Claude Code
 # ---------------------------------------------------------------------------
 
-step "6/10 Claude Code"
+step "6/10 Claude Code and skillshare"
 
 # Step 4 exported ~/.local/bin already, which would be enough for the question
 # below to see a claude an earlier run installed — enough, and resting on the
@@ -1081,38 +1105,84 @@ have claude ||
 # exists (docs/adr/0017).
 claude --version
 
-# The plugin this project's own loop runs on. A harness without it starts, but
-# it starts without the skills the repository's conventions assume, so it
-# belongs to the machine the same way the harness does. It is the only one:
-# caveman was installed here too until docs/adr/0032.
+# The marketplace `prep setup` names plugins from. The language server plugin a
+# project's type calls for is installed with `claude plugin install
+# <name>@claude-plugins-official`, which finds nothing until the marketplace is
+# declared. No plugin is installed here: the skills this project's loop runs on
+# come through skillshare below.
 #
 # `claude plugin` is a plain command with an exit code, not a session command
 # typed at a prompt: nothing here needs a terminal, and a first `claude` run
-# would be busy asking for a login anyway.
+# would be busy asking for a login anyway. A marketplace already declared
+# reports so and exits 0, which is what makes a second run pass straight through.
 #
-# Every line is idempotent. A marketplace already declared and a plugin already
-# installed both report so and exit 0, which is what makes a second run of this
-# script pass straight through.
-#
-# **A plugin is a gap, not a link.** The harness starts without one, so a
+# **A marketplace is a gap, not a link.** The harness starts without one, so a
 # marketplace that will not add is collected and printed at the end rather than
-# ending a run that has not installed prep yet (docs/adr/0022). A marketplace is
+# ending a run that has not installed prep yet. A marketplace is
 # somebody else's file and its schema moves; a run that lost the whole machine to
 # one is the failure this guards against, and a real run lost one that way.
 #
 # stdin is closed for the reason step 8 closes it: this script is read from a
 # pipe, so a command that reads a line eats the script behind it.
-echo "Installing the plugin this project's loop uses."
-
-install_plugin() {
+install_gap() {
   if ! "$@" </dev/null; then
     printf 'That one did not install. Carrying on.\n' >&2
     FAILED_GAPS="${FAILED_GAPS}  $*"$'\n'
   fi
 }
 
-install_plugin claude plugin marketplace add anthropics/claude-plugins-official
-install_plugin claude plugin install mattpocock-skills@claude-plugins-official
+install_gap claude plugin marketplace add anthropics/claude-plugins-official
+
+# The skills this project's loop runs on. skillshare keeps a person's skills in
+# one git repository and links them into every harness it finds on the machine,
+# so the same skills reach a Mac and a Linux box from one place.
+# It comes after Claude Code because `init` sets up the harnesses it finds, and
+# ~/.claude exists by now.
+#
+# The binary is installed the way gh is, and like gh a failure stops the run:
+# it is a pinned release checked against its own checksum file on Linux and
+# brew's formula on macOS, not a file whose schema moves under it.
+if have skillshare; then
+  echo "skillshare is already here."
+elif [ "$PLATFORM" = "macos" ]; then
+  brew install skillshare
+else
+  install_tarball \
+    "skillshare ${SKILLSHARE_VERSION} for linux-${SKILLSHARE_ARCH}" \
+    "skillshare_${SKILLSHARE_VERSION}_linux_${SKILLSHARE_ARCH}.tar.gz" \
+    "${SKILLSHARE_DIST}/skillshare_${SKILLSHARE_VERSION}_linux_${SKILLSHARE_ARCH}.tar.gz" \
+    "${SKILLSHARE_DIST}/checksums.txt" \
+    "$HOME/.local/share/skillshare/${SKILLSHARE_VERSION}" \
+    "." \
+    skillshare
+fi
+
+have skillshare ||
+  fail "skillshare is installed but skillshare is not on PATH. Expected it in $HOME/.local/bin"
+skillshare version
+
+# What skillshare is pointed at is the person's own repository, so it is
+# initialised only from one the run was given. It is `skillshare init` and never
+# a config.yaml carried over from another machine: the file holds absolute paths
+# and the harnesses found on the machine that wrote it, and init writes both for
+# this one. `--git-root root` versions `skills/`, `agents/` and `extras/`
+# together, the scope of the repository the working machine pushes; skillshare's
+# default versions the skills alone.
+#
+# A machine that already has a config keeps it. `skillshare status` fails when
+# there is none, and a second init over a working setup is not something
+# this script should do to anybody. An init that fails is a gap; one whose
+# remote cannot be reached says so itself and still exits 0, having linked the
+# remote and pulled nothing.
+SKILLS_UNNAMED=0
+if skillshare status >/dev/null 2>&1 </dev/null; then
+  echo "skillshare is already set up."
+elif [ -n "$SKILLSHARE_REPO" ]; then
+  install_gap skillshare init --remote "$SKILLSHARE_REPO" --git-root root
+else
+  SKILLS_UNNAMED=1
+  echo "No skills repository was named, so skillshare is left for you to set up."
+fi
 
 # ---------------------------------------------------------------------------
 # 7. prep
@@ -1123,7 +1193,7 @@ step "7/10 prep"
 # Asked before the clone, so a repository that has moved reads a sentence about
 # the url rather than git's own "repository not found". This one is public, and
 # no login has happened at this point in the run, so the question goes to git
-# (docs/adr/0021).
+# (docs/adr/0017).
 require_repo_exists "$PREP_REPO" "prep"
 
 if [ -d "$PREP_DIR/.git" ]; then
@@ -1166,7 +1236,7 @@ else
     #
     # Every one of them installs a package and does nothing else. What a package
     # calls the executable it lays down is settled below, in one place for all of
-    # them (docs/adr/0025). Running any of these again changes nothing, which is
+    # them. Running any of these again changes nothing, which is
     # what a step that runs on every bootstrap needs.
     if ! bash -c "$command" </dev/null; then
       # A tool that would not install is reported at the end rather than
@@ -1234,7 +1304,7 @@ if [ "$PROJECT_READY" -eq 1 ] && [ -z "$PROJECT_DIR" ]; then
 fi
 
 # The GitHub login and the git identity both live here, on this branch, and a
-# run that stopped above meets neither (docs/adr/0021). The login is what makes a
+# run that stopped above meets neither (docs/adr/0017). The login is what makes a
 # private repository visible at all, so it comes before the clone and before the
 # question that names the account; the identity comes after it, because the
 # login is what lets that question be offered rather than demanded.
@@ -1282,7 +1352,7 @@ fi
 # What is left
 # ---------------------------------------------------------------------------
 
-# What a finished run says, and in what order (docs/adr/0028).
+# What a finished run says, and in what order.
 #
 # A run has several things to report — where the project is, gaps that would not
 # install, tools it could not name, two logins no report can perform, and the
@@ -1331,6 +1401,16 @@ closing_message() {
     printf '%s' "$FAILED_LINKS"
   fi
 
+  # Step 6 installed skillshare and had no repository to point it at. The
+  # command is printed with the url left to fill in, because whose skills these
+  # are is the one thing this run could not know.
+  if [ "$SKILLS_UNNAMED" -eq 1 ]; then
+    printf '\nskillshare is installed and holds no skills yet. Point it at the git\n'
+    printf 'repository your skills live in, and it pulls them and links them into\n'
+    printf 'Claude Code:\n'
+    printf '  skillshare init --remote "<skills repo url>" --git-root root\n'
+  fi
+
   # The GitHub login and the git identity used to be asked about here, each
   # behind its own check — `gh auth status` and `git config --get`. Both are gone
   # (docs/adr/0027). They are the machine's standing state rather than anything
@@ -1360,7 +1440,7 @@ closing_message() {
   # The one step a script cannot take for anybody (docs/adr/0013 decision 5).
   # Somebody who ran the one-liner is looking at this terminal, not at a page
   # they would have had to find first. The stop in front of the GitHub login says
-  # the same words, because that run ends before reaching here (docs/adr/0028).
+  # the same words, because that run ends before reaching here.
   printf '\n'
   claude_login_note
 
