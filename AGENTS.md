@@ -17,9 +17,9 @@ context, and the result of a real trade-off. Ordinary work — the wording of a
 message, a line added to an ending, a rename — is answered by the commit message,
 and by a comment beside the code where its reader needs the reason. A record
 costs every later reader of `docs/adr/`, so it is written for them, and it
-states only what holds today: when a decision changes, the old record is
-deleted and git keeps it. Before writing, changing or deleting one, read
-**Where a decision goes** in `CONTRIBUTING.md`.
+states only what holds today: when a decision changes, a new record states it
+and the old one goes, with git keeping it. Before proposing, writing, changing
+or deleting one, read **Where a decision goes** in `CONTRIBUTING.md`.
 
 ## Language
 
